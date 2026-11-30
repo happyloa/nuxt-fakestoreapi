@@ -6,7 +6,7 @@
 
 ## 開發
 
-需要 Node.js `^22.22.3`、`^24.15.0` 或 `>=26`（`.node-version` 固定 `24.21.0`），以及 npm `12.2.1` 以上（lockfile v4 與原生補丁需要）。版本不符時 `engine-strict` 會擋下安裝。
+需要 Node.js `^22.22.3`、`^24.15.0` 或 `>=26`（`.node-version` 固定 `24.21.0`），以及 npm `12.2.1` 以上（lockfile v4 需要）。版本不符時 `engine-strict` 會擋下安裝。
 
 ```bash
 npm install -g npm@12.2.3
@@ -50,6 +50,6 @@ Cloudflare Pages 從 `main` 自動部署：build command `npm run build:cloudfla
 
 - 刻意保留的主版本：`h3` 1（Nitro 2 需要）、`typescript` 6（`vue-tsc` 需要 `typescript/lib/tsc`）、`@types/node` 24（對應執行環境）。
 - `overrides` 中的 `glob`、`minimatch`、`node-forge`：上層套件的版本範圍含已知漏洞，需保留。
-- `deepmerge` 以 `patches/` 的 npm 原生補丁略過 `__proto__` 鍵（`GHSA-gcqx-w48m-w2h4`，上游未修）。GitHub 已於 2026-11-16 撤回這則 advisory，`npm audit` 不再列出；補丁照樣保留，`npm run audit:security` 會檢查補丁內容是否完整。
+- 上游未修的漏洞可用 npm 原生補丁處理：補丁放在 `patches/`，並在 `package.json` 的 `patchedDependencies` 與 `scripts/security-patches.json` 登記版本、advisory 和檔案雜湊，`npm run audit:security` 會檢查補丁是否完整。目前沒有補丁。
 - esbuild 安裝腳本採版本白名單，升級後執行 `npm install-scripts approve esbuild` 與 `npm install-scripts prune`。
 - 設計變數（顏色、字距、`meta` 小字）集中在 `app/assets/css/tailwind.css`。

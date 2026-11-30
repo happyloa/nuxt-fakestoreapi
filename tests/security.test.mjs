@@ -37,41 +37,6 @@ test('Nitro glob and archive helpers still match and archive files with the secu
   }
 });
 
-for (const entry of ['deepmerge', 'deepmerge/dist/umd.js']) {
-  const merge = require(entry);
-  test(`${entry} rejects prototype poisoning from either merge operand`, () => {
-    const malicious = () => JSON.parse('{"__proto__":{"polluted":true},"safe":1}');
-    for (const [target, source] of [
-      [malicious(), {}],
-      [{}, malicious()],
-      [Object.create(null), malicious()],
-      [malicious(), malicious()],
-    ]) {
-      const result = merge(target, source);
-      assert.equal(Object.getPrototypeOf(result), Object.prototype);
-      assert.equal(Object.hasOwn(result, '__proto__'), false);
-      assert.equal(result.polluted, undefined);
-      assert.equal(result.safe, 1);
-    }
-    const result = merge({ nested: malicious(), list: [malicious()] }, { nested: { next: 2 } });
-    assert.deepEqual(result, { nested: { safe: 1, next: 2 }, list: [{ safe: 1 }] });
-    assert.equal(Object.prototype.polluted, undefined);
-  });
-  test(`${entry} preserves normal merge options, arrays and symbols`, () => {
-    const symbol = Symbol('option');
-    const target = { nested: { a: 1 }, values: [1], [symbol]: { a: 1 } };
-    const source = { nested: { b: 2 }, values: [2], [symbol]: { b: 2 } };
-    assert.deepEqual(merge(target, source), { nested: { a: 1, b: 2 }, values: [1, 2], [symbol]: { a: 1, b: 2 } });
-    assert.deepEqual(merge(target, source, { arrayMerge: (_, incoming) => incoming }).values, [2]);
-    assert.equal(merge({}, target, { clone: false }).nested, target.nested);
-    assert.deepEqual(merge({ value: { a: 1 } }, { value: { b: 2 } }, {
-      customMerge: key => key === 'value' ? (a, b) => ({ ...a, ...b, custom: true }) : undefined,
-    }), { value: { a: 1, b: 2, custom: true } });
-    assert.deepEqual(merge.all([{ a: 1 }, { b: 2 }]), { a: 1, b: 2 });
-    assert.deepEqual(target, { nested: { a: 1 }, values: [1], [symbol]: { a: 1 } });
-  });
-}
-
 test('all lockfile copies contain the reviewed patches', () => verifyPatchedDependencies());
 test('patch verification accepts LF and CRLF but rejects changed or missing source in every copy', () => {
   const directory = mkdtempSync(join(tmpdir(), 'storefront-patch-'));
@@ -126,5 +91,5 @@ test('audit review rejects unrelated or incomplete vulnerability reports', () =>
   const patches = verifyPatchedDependencies();
   assert.throws(() => reviewAudit({}, patches), /complete report/);
   assert.throws(() => reviewAudit({ metadata: { vulnerabilities: {} }, vulnerabilities: { example: { via: ['missing'] } } }, patches), /Unresolved/);
-  assert.throws(() => reviewAudit({ metadata: { vulnerabilities: {} }, vulnerabilities: { deepmerge: { via: [{ name: 'deepmerge', url: 'https://github.com/advisories/GHSA-new-unknown' }] } } }, patches), /Unmitigated/);
+  assert.throws(() => reviewAudit({ metadata: { vulnerabilities: {} }, vulnerabilities: { example: { via: [{ name: 'example', url: 'https://github.com/advisories/GHSA-new-unknown' }] } } }, patches), /Unmitigated/);
 });
