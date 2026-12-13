@@ -37,7 +37,7 @@ const emit = defineEmits<{ (e: "update:search", value: string): void }>();
         @update:model-value="emit('update:search', $event as string)" />
     </div>
     <div v-if="loading" class="grid gap-4 sm:grid-cols-2" aria-busy="true">
-      <BaseSkeleton v-for="index in 4" :key="index" height="10rem" />
+      <BaseSkeleton v-for="index in 4" :key="index" class="h-40 w-full" />
     </div>
     <BaseAlert v-else-if="error" variant="error">
       {{ error }}

@@ -55,9 +55,8 @@
 
 @layer base {
   :root {
-    color-scheme: light;
     /* Keep focused elements clear of the 64px sticky header. */
-    scroll-padding-top: 5rem;
+    @apply scheme-light scroll-pt-20;
   }
   /* CJK glyphs fill the em box, so tight tracking or leading makes them collide. */
   html:lang(zh-TW) {
@@ -66,7 +65,7 @@
     --leading-display: 1.12;
   }
   .dark {
-    color-scheme: dark;
+    @apply scheme-dark;
   }
   body {
     @apply bg-paper font-sans text-slate-900 antialiased;
@@ -76,11 +75,10 @@
   }
   button:not(:disabled),
   select {
-    cursor: pointer;
+    @apply cursor-pointer;
   }
   :focus-visible {
-    outline: 2px solid var(--color-brand);
-    outline-offset: 3px;
+    @apply outline-2 outline-solid outline-offset-3 outline-brand;
   }
   ::selection {
     @apply bg-brand text-white;

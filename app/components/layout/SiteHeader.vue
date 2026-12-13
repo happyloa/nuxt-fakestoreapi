@@ -25,12 +25,9 @@ watch(() => route.fullPath, closeMenu);
 useWindowEvent("resize", () => {
   if (window.innerWidth >= 1024) closeMenu();
 });
-watch(isMenuOpen, (open) => {
-  document.body.style.overflow = open ? "hidden" : "";
-});
-onBeforeUnmount(() => {
-  document.body.style.overflow = "";
-});
+useHead(() => ({
+  bodyAttrs: { class: { "overflow-hidden": isMenuOpen.value } },
+}));
 </script>
 <template>
   <header

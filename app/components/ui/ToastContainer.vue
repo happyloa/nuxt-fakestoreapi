@@ -23,7 +23,11 @@ const onFocusOut = (event: FocusEvent) => {
   <teleport to="body">
     <!-- 外層容器是 polite 即時區域，個別 toast 不再重複宣告角色。 -->
     <transition-group
-      name="toast"
+      enter-active-class="transition-[opacity,translate] duration-200 ease-[ease]"
+      enter-from-class="-translate-y-1.5 opacity-0"
+      leave-active-class="transition-[opacity,translate] duration-200 ease-[ease]"
+      leave-to-class="-translate-y-1.5 opacity-0"
+      move-class="transition-transform duration-200 ease-[ease]"
       tag="div"
       role="status"
       aria-live="polite"
@@ -50,20 +54,3 @@ const onFocusOut = (event: FocusEvent) => {
     </transition-group>
   </teleport>
 </template>
-
-<style scoped>
-.toast-enter-active,
-.toast-leave-active {
-  transition:
-    opacity 0.2s ease,
-    transform 0.2s ease;
-}
-.toast-enter-from,
-.toast-leave-to {
-  opacity: 0;
-  transform: translateY(-6px);
-}
-.toast-move {
-  transition: transform 0.2s ease;
-}
-</style>

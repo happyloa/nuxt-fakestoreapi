@@ -35,10 +35,10 @@ const stepClass =
         :key="`cart-skeleton-${index}`"
         class="flex items-center gap-4 py-5"
       >
-        <BaseSkeleton width="5rem" height="5rem" />
+        <BaseSkeleton class="size-20" />
         <div class="flex-1 space-y-2">
-          <BaseSkeleton width="60%" />
-          <BaseSkeleton width="25%" height="0.75rem" />
+          <BaseSkeleton class="h-4 w-3/5" />
+          <BaseSkeleton class="h-3 w-1/4" />
         </div>
       </li>
     </ul>

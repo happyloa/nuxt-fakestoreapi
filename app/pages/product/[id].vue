@@ -94,13 +94,13 @@ const addToCart = useAddToCart();
     <BackLink :to="localePath('/')">{{ $t("products.details.back") }}</BackLink>
 
     <div v-if="pending" class="grid gap-10 lg:grid-cols-12 lg:gap-14" aria-busy="true">
-      <BaseSkeleton height="auto" class="aspect-square lg:col-span-7" />
+      <BaseSkeleton class="w-full aspect-square lg:col-span-7" />
       <div class="space-y-5 lg:col-span-5">
-        <BaseSkeleton width="100%" height="0.75rem" />
-        <BaseSkeleton width="85%" height="2.5rem" />
-        <BaseSkeleton width="30%" height="2rem" />
-        <BaseSkeleton height="6rem" />
-        <BaseSkeleton height="3.25rem" />
+        <BaseSkeleton class="h-3 w-full" />
+        <BaseSkeleton class="h-10 w-[85%]" />
+        <BaseSkeleton class="h-8 w-[30%]" />
+        <BaseSkeleton class="h-24 w-full" />
+        <BaseSkeleton class="h-13 w-full" />
       </div>
     </div>
 

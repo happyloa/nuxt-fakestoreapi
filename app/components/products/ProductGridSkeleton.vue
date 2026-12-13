@@ -14,10 +14,10 @@ withDefaults(defineProps<{ count?: number }>(), { count: 8 });
       :key="index"
       class="space-y-4 border-b border-r border-rule p-3 sm:p-5 dark:border-rule-dark"
     >
-      <BaseSkeleton width="40%" height="0.6875rem" />
-      <BaseSkeleton height="auto" class="aspect-4/5" />
-      <BaseSkeleton width="80%" />
-      <BaseSkeleton width="35%" height="1.25rem" />
+      <BaseSkeleton class="h-[0.6875rem] w-2/5" />
+      <BaseSkeleton class="w-full aspect-4/5" />
+      <BaseSkeleton class="h-4 w-4/5" />
+      <BaseSkeleton class="h-5 w-[35%]" />
     </li>
   </ul>
 </template>
