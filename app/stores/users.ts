@@ -9,12 +9,14 @@ import type { User } from "#shared/types/fakestore";
 export const useUsersStore = defineStore("users", {
   state: () => ({
     users: [] as User[],
+    loaded: false,
   }),
   actions: {
     /** 已有資料時沿用 store 內容。 */
     async loadUsers() {
-      if (this.users.length) return;
+      if (this.loaded) return;
       this.users = await getUsers();
+      this.loaded = true;
     },
   },
 });

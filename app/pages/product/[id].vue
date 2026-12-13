@@ -13,10 +13,10 @@ definePageMeta({
 const productId = computed(() => Number(route.params.id));
 const {
   data: product,
-  pending,
+  status,
   error,
   refresh,
-} = await useAsyncData(
+} = await useLazyAsyncData(
   () => `product-${productId.value}`,
   () => getProductById(productId.value),
   {
@@ -26,18 +26,28 @@ const {
       nuxtApp.isHydrating
         ? nuxtApp.payload.data[key]
         : ctx.cause === "initial"
-          ? productsStore.products.find((item) => item.id === productId.value)
+          ? productsStore.productById(productId.value)
           : undefined,
   },
 );
-// SSR 一律渲染錯誤頁；用戶端導覽需 fatal 才會切到 error.vue。
-// 伺服器端不標 fatal，避免 Nitro 為每個不存在的商品記錄錯誤堆疊。
-if (error.value?.statusCode === 404)
-  throw createError({
-    statusCode: 404,
-    statusMessage: "Product not found",
-    fatal: import.meta.client,
-  });
+const loading = computed(() =>
+  !product.value && (status.value === "idle" || status.value === "pending"),
+);
+
+const notFound = { statusCode: 404, statusMessage: "Product not found" };
+if (import.meta.server) {
+  if (error.value?.statusCode === 404) throw createError(notFound);
+} else {
+  watch(error, (failure) => {
+    if (failure?.statusCode === 404) showError({ ...notFound, fatal: true });
+  }, { immediate: true });
+
+  // 只在瀏覽器保留單獨載入的商品，避免 SSR 重複傳送同一份資料。
+  watch(product, (item) => {
+    if (item && !productsStore.catalogLoaded) productsStore.details[item.id] = item;
+  }, { immediate: true });
+}
+
 const errorMessage = computed(() => {
   if (!error.value) return "";
   return error.value.statusCode === 502
@@ -93,7 +103,7 @@ const addToCart = useAddToCart();
   <div class="space-y-6">
     <BackLink :to="localePath('/')">{{ $t("products.details.back") }}</BackLink>
 
-    <div v-if="pending" class="grid gap-10 lg:grid-cols-12 lg:gap-14" aria-busy="true">
+    <div v-if="loading" class="grid gap-10 lg:grid-cols-12 lg:gap-14" aria-busy="true">
       <BaseSkeleton class="w-full aspect-square lg:col-span-7" />
       <div class="space-y-5 lg:col-span-5">
         <BaseSkeleton class="h-3 w-full" />

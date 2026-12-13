@@ -3,6 +3,8 @@
 import featuredImage from "~/assets/images/featured-backpack.webp";
 import { NuxtLink } from "#components";
 
+defineProps<{ loading: boolean }>();
+
 const store = useProductsStore();
 const localePath = useLocalePath();
 const categoryLabel = useCategoryLabel();
@@ -26,7 +28,8 @@ const scrollToCatalog = () => {
       class="meta flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-b border-rule pb-3 text-slate-500 dark:border-rule-dark dark:text-slate-400"
     >
       <span>{{ $t("products.hero.badge") }}</span>
-      <span v-if="store.total" class="tabular-nums">
+      <BaseSkeleton v-if="loading" class="h-4 w-60 max-w-full" />
+      <span v-else-if="store.total" class="tabular-nums">
         {{ store.total }} {{ $t("products.stats.totalProducts") }} /
         {{ store.categories.length }} {{ $t("products.stats.categories") }} /
         {{ $n(store.averagePrice, "currency") }}
@@ -58,8 +61,11 @@ const scrollToCatalog = () => {
           /></a>
         </div>
         <!-- 分類索引：連到目錄並帶入分類篩選（useProductFilters 會讀取網址參數）。 -->
+        <div v-if="loading" class="mt-auto space-y-3" aria-hidden="true">
+          <BaseSkeleton v-for="i in 4" :key="i" class="h-8 w-full" />
+        </div>
         <nav
-          v-if="store.categories.length"
+          v-else-if="store.categories.length"
           class="mt-auto"
           :aria-label="$t('products.hero.indexTitle')"
         >

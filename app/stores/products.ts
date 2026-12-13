@@ -11,9 +11,13 @@ import type { CatalogPayload } from "#shared/types/storefront";
 export const useProductsStore = defineStore("products", {
   state: () => ({
     products: [] as Product[],
+    catalogLoaded: false,
+    details: {} as Record<number, Product>,
     categories: [] as string[],
   }),
   getters: {
+    productById: (state) => (id: number) =>
+      state.products.find((product) => product.id === id) ?? state.details[id],
     total: (state) => state.products.length,
     /** 各分類的商品數，key 為分類 id */
     categoryCounts: (state) =>
@@ -30,10 +34,12 @@ export const useProductsStore = defineStore("products", {
   actions: {
     /** 載入完整目錄；已有資料時沿用，切換頁面不會重複下載。 */
     async loadCatalog() {
-      if (this.products.length) return;
+      if (this.catalogLoaded) return;
       const catalog = await $fetch<CatalogPayload>("/api/catalog");
       this.products = catalog.products;
       this.categories = catalog.categories;
+      this.catalogLoaded = true;
+      this.details = {};
     },
     /** 只需要分類時使用，避免頁面 payload 夾帶整份商品。 */
     async loadCategories() {

@@ -4,13 +4,17 @@ const { t } = useI18n();
 
 // SSR 載入的目錄透過 Pinia payload 帶到用戶端；之後切回首頁時 store 已有資料，不會重新下載。
 const {
-  pending: isPageLoading,
+  status,
   error: asyncError,
   refresh,
-} = await useAsyncData("catalog", async () => {
+} = await useLazyAsyncData("catalog", async () => {
   await productsStore.loadCatalog();
   return true;
 });
+
+const isPageLoading = computed(() =>
+  !productsStore.catalogLoaded && (status.value === "idle" || status.value === "pending"),
+);
 
 const pageError = computed(() => {
   if (asyncError.value) {
@@ -40,7 +44,7 @@ usePageSeo(() => ({
 
 <template>
   <div class="space-y-20 sm:space-y-28">
-    <ProductHero />
+    <ProductHero :loading="isPageLoading" />
     <section id="catalog" aria-labelledby="catalog-heading">
       <div class="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div>
@@ -64,6 +68,7 @@ usePageSeo(() => ({
         </p>
       </div>
       <ProductFilterPanel
+        v-if="!isPageLoading"
         :categories="productsStore.categories"
         :counts="productsStore.categoryCounts"
         :total="productsStore.total"
