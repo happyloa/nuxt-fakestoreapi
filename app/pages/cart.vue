@@ -8,6 +8,11 @@ const localePath = useLocalePath();
 // 移除商品或清空後，被點的按鈕會從畫面消失；把焦點交給清單標題，
 // 鍵盤與螢幕閱讀器使用者才不會回到頁首。
 const itemsHeading = useTemplateRef<HTMLElement>("itemsHeading");
+const receiptHeading = useTemplateRef<HTMLElement>("receiptHeading");
+const receipt = computed(() => {
+  const saved = cartStore.receipt;
+  return cartStore.justCheckedOut && saved && saved.userId === authStore.user?.id ? saved : null;
+});
 const focusItems = () => nextTick(() => itemsHeading.value?.focus());
 
 const handleRemove = (id: number) => {
@@ -33,8 +38,8 @@ const handleCheckout = async () => {
     const order = await cartStore.checkout();
     if (order) {
       notifications.success(t("notifications.checkoutSuccess", { id: order.id }));
-      // The checkout button disables itself once the cart is empty.
-      focusItems();
+      await nextTick();
+      receiptHeading.value?.focus();
     }
   } catch (error) {
     // The session expired or was cleared elsewhere: sign out here too.
@@ -66,10 +71,6 @@ usePageSeo(() => ({
       <BackLink :to="localePath('/')">{{ $t("cart.continueShopping") }}</BackLink>
     </div>
 
-    <BaseAlert v-if="cartStore.justCheckedOut" variant="success">
-      {{ $t("cart.completed") }}
-    </BaseAlert>
-
     <BaseAlert v-if="!authStore.isAuthenticated" variant="info">
       <div
         class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -80,7 +81,16 @@ usePageSeo(() => ({
       </div>
     </BaseAlert>
 
+    <BaseCard v-if="receipt" class="mx-auto max-w-3xl space-y-5">
+      <h2 ref="receiptHeading" tabindex="-1" class="text-2xl font-bold">
+        {{ $t("cart.receipt") }}
+      </h2>
+      <BaseAlert variant="success">{{ $t("cart.completed") }}</BaseAlert>
+      <CheckoutReceipt :receipt="receipt" />
+      <p class="text-xs text-slate-500 dark:text-slate-400">{{ $t("cart.demoNotice") }}</p>
+    </BaseCard>
     <div
+      v-else
       class="grid gap-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-start lg:gap-16">
       <section aria-labelledby="cart-items-heading">
         <h2

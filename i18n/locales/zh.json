@@ -111,6 +111,8 @@
       "removeItem": "移除「{title}」"
     },
     "empty": "購物車是空的。",
+    "receipt": "示範結帳收據",
+    "orderNumber": "訂單編號",
     "itemsHeading": "購物車內的商品",
     "summary": {
       "title": "訂單摘要",
@@ -204,8 +206,6 @@
     "cartCreated": "已建立購物車 #{id}。",
     "cartPatched": "購物車 #{id} 更新完成。",
     "cartRemoved": "購物車 #{id} 已刪除。",
-    "userCreated": "已建立會員 {username}。",
-    "userUpdated": "會員 {username} 資料已更新。",
     "userDeleted": "會員 #{id} 已刪除。",
     "checkoutSuccess": "結帳完成，訂單編號 #{id} 已建立。",
     "checkoutLogin": "請先登入帳號，再進行結帳。",
@@ -294,7 +294,7 @@
       "singleDescription": "使用 /users/:id 取得完整會員資訊。",
       "createTitle": "建立會員",
       "createDescription": "POST 包含地址的會員資料。",
-      "createSuccess": "會員 {username} 建立成功。",
+      "createSuccess": "會員 #{id} 建立成功。",
       "updateTitle": "更新會員",
       "updateDescription": "以 PUT 取代整筆會員資料，或以 PATCH 只更新部分欄位。",
       "updateSuccess": "會員 #{id} 更新成功。",

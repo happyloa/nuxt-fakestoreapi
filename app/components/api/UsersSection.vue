@@ -41,12 +41,12 @@ const createPayload = ref(
     2,
   ),
 );
-const create = useApiOperation<User>();
+const create = useApiOperation<Pick<User, "id">>();
 const runCreate = () =>
   create.runWithJson<CreateUserPayload>(createPayload.value, createUser, {
-    success: (user) => t("api.users.createSuccess", { username: user.username }),
+    success: (user) => t("api.users.createSuccess", { id: user.id }),
     onSuccess: (user) =>
-      notifications.success(t("notifications.userCreated", { username: user.username })),
+      notifications.success(t("api.users.createSuccess", { id: user.id })),
   });
 
 const queryForm = reactive({ limit: 5, sort: "desc" as "asc" | "desc" });
@@ -61,17 +61,16 @@ const updateForm = reactive({
   method: "PUT" as UpdateMethod,
   payload: '{\n  "phone": "02-8888888"\n}',
 });
-const update = useApiOperation<User>();
-const runUpdate = () =>
-  update.runWithJson<UpdateUserPayload>(
-    updateForm.payload,
-    (payload) => updateUser(Number(updateForm.id), payload, updateForm.method),
-    {
-      success: (user) => t("api.users.updateSuccess", { id: user.id }),
-      onSuccess: (user) =>
-        notifications.info(t("notifications.userUpdated", { username: user.username })),
-    },
+const update = useApiOperation<Partial<User>>();
+const runUpdate = () => {
+  const { id, method, payload } = updateForm;
+  const message = () => t("api.users.updateSuccess", { id });
+  return update.runWithJson<UpdateUserPayload>(
+    payload,
+    (data) => updateUser(Number(id), data, method),
+    { success: message, onSuccess: () => notifications.info(message()) },
   );
+};
 
 const deleteForm = reactive({ id: "" });
 const remove = useApiOperation<User>();

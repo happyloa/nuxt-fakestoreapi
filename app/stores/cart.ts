@@ -1,12 +1,12 @@
 import { defineStore } from "pinia";
 import type { DemoOrder } from "#shared/types/storefront";
 import { MAX_CART_LINES, MAX_LINE_QUANTITY } from "#shared/utils/limits";
-import { parseStoredCart, type CartItem } from "~/utils/cart";
+import { parseStoredCart, type CartItem, type CartReceipt } from "~/utils/cart";
 
 export const useCartStore = defineStore("cart", {
   state: () => ({
     items: [] as CartItem[],
-    lastOrderItems: [] as CartItem[],
+    receipt: null as CartReceipt | null,
     // True right after a checkout until something new is added.
     justCheckedOut: false,
     loading: false,
@@ -64,7 +64,7 @@ export const useCartStore = defineStore("cart", {
     reset() {
       this.checkoutGeneration++;
       this.items = [];
-      this.lastOrderItems = [];
+      this.receipt = null;
       this.justCheckedOut = false;
       this.loading = false;
     },
@@ -73,13 +73,14 @@ export const useCartStore = defineStore("cart", {
       const generation = this.checkoutGeneration;
       this.loading = true;
       try {
+        const total = this.total;
         const snapshot = this.items.map((item) => ({ ...item }));
         const order = await $fetch<DemoOrder>("/api/demo/orders", {
           method: "POST",
           body: { lines: snapshot.map((item) => ({ productId: item.id, quantity: item.quantity })) },
         });
         if (generation !== this.checkoutGeneration) return null;
-        this.lastOrderItems = snapshot;
+        this.receipt = { id: order.id, userId: order.userId, items: snapshot, total };
         this.justCheckedOut = true;
         this.items = [];
         return order;

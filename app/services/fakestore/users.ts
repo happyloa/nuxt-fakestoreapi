@@ -18,14 +18,14 @@ export const getUserById = (id: number) =>
   fakestoreClient<User>(`/users/${id}`)
 
 export const createUser = (payload: CreateUserPayload) =>
-  fakestoreClient<User>('/users', { method: 'POST', body: payload })
+  fakestoreClient<Pick<User, 'id'>>('/users', { method: 'POST', body: payload })
 
 /** PUT 取代整筆資料，PATCH 只更新部分欄位 */
 export const updateUser = (
   id: number,
   payload: UpdateUserPayload,
   method: UpdateMethod = 'PUT',
-) => fakestoreClient<User>(`/users/${id}`, { method, body: payload })
+) => fakestoreClient<Partial<User>>(`/users/${id}`, { method, body: payload })
 
 export const deleteUser = (id: number) =>
   fakestoreClient<User>(`/users/${id}`, { method: 'DELETE' })

@@ -44,7 +44,7 @@ test("checkout succeeds normally and ordinary clear stays blocked while pending"
   request.resolve(order);
   assert.deepEqual(await pending, order);
   assert.deepEqual(cart.items, []);
-  assert.deepEqual(cart.lastOrderItems, [{ ...product(1), quantity: 1 }]);
+  assert.deepEqual(cart.receipt.items, [{ ...product(1), quantity: 1 }]);
   assert.equal(cart.loading, false);
   assert.equal(input.url, "/api/demo/orders");
   assert.deepEqual(input.options.body, { lines: [{ productId: 1, quantity: 1 }] });
@@ -56,7 +56,7 @@ test("current checkout failure preserves cart and rejects for the page's error h
   cart.addItem(product(1));
   await assert.rejects(cart.checkout(), (received) => received === error);
   assert.deepEqual(cart.items, [{ ...product(1), quantity: 1 }]);
-  assert.deepEqual(cart.lastOrderItems, []);
+  assert.equal(cart.receipt, null);
   assert.equal(cart.loading, false);
 });
 
@@ -73,12 +73,12 @@ for (const outcome of ["success", "failure"]) {
       });
       auth.user = { id: 1, username: "previous-user" };
       cart.addItem(product(1));
-      cart.lastOrderItems = [{ ...product(3), quantity: 1 }];
+      cart.receipt = { id: "previous", userId: 1, items: [{ ...product(3), quantity: 1 }], total: 12.34 };
       const oldCheckout = cart.checkout();
       await auth.logoutUser();
       assert.equal(auth.isAuthenticated, false);
       assert.deepEqual(cart.items, []);
-      assert.deepEqual(cart.lastOrderItems, []);
+      assert.equal(cart.receipt, null);
       assert.equal(cart.loading, false);
 
       auth.user = { id: 2, username: "next-user" };
@@ -93,7 +93,7 @@ for (const outcome of ["success", "failure"]) {
       if (oldFirst) {
         await settleOld();
         assert.deepEqual(cart.items, [{ ...product(2), quantity: 1 }]);
-        assert.deepEqual(cart.lastOrderItems, []);
+        assert.equal(cart.receipt, null);
         assert.equal(cart.loading, true);
       }
       const newOrder = { id: "new-order" };
@@ -101,7 +101,7 @@ for (const outcome of ["success", "failure"]) {
       assert.deepEqual(await newCheckout, newOrder);
       if (!oldFirst) await settleOld();
       assert.deepEqual(cart.items, []);
-      assert.deepEqual(cart.lastOrderItems, [{ ...product(2), quantity: 1 }]);
+      assert.deepEqual(cart.receipt.items, [{ ...product(2), quantity: 1 }]);
       assert.equal(cart.loading, false);
       assert.equal(auth.user.id, 2);
     });
@@ -159,7 +159,22 @@ test("clearing the cart keeps the last order, and the completed banner ends when
   assert.equal(cart.justCheckedOut, false);
   cart.clear();
   assert.deepEqual(cart.items, []);
-  assert.deepEqual(cart.lastOrderItems, [{ ...product(1), quantity: 1 }]);
+  assert.deepEqual(cart.receipt.items, [{ ...product(1), quantity: 1 }]);
   cart.reset();
-  assert.deepEqual(cart.lastOrderItems, []);
+  assert.equal(cart.receipt, null);
+});
+
+test("the receipt keeps the submitted quantities, prices and total until logout", async (t) => {
+  const { cart } = createStores(t, async () => ({ id: "demo_42", userId: 2 }));
+  cart.addItem(product(1));
+  cart.increment(1);
+  cart.addItem({ ...product(2), price: 0.1 });
+  await cart.checkout();
+  cart.addItem({ ...product(1), price: 99 });
+  assert.deepEqual(cart.receipt, {
+    id: "demo_42", userId: 2, total: 24.78,
+    items: [{ ...product(1), quantity: 2 }, { ...product(2), price: 0.1, quantity: 1 }],
+  });
+  cart.reset();
+  assert.equal(cart.receipt, null);
 });

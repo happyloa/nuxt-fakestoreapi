@@ -26,9 +26,6 @@ const fullName = computed(() => {
   return `${firstName} ${lastName}`;
 });
 
-// 最近一次示範結帳的商品（只存在於目前瀏覽器分頁的狀態中）
-const orderItems = computed(() => cartStore.lastOrderItems);
-
 usePageSeo(() => ({
   title: t("seo.account.title"),
   description: t("seo.account.description"),
@@ -105,38 +102,9 @@ usePageSeo(() => ({
           ><h2 class="meta text-slate-500 dark:text-slate-400">
             {{ $t("account.sections.recentOrders") }}
           </h2>
-          <ul
-            v-if="orderItems.length"
-            role="list"
-            class="divide-y divide-rule dark:divide-rule-dark"
-          >
-            <li
-              v-for="item in orderItems"
-              :key="item.id"
-              class="grid grid-cols-[3rem_minmax(0,1fr)] items-start gap-3 py-4 sm:grid-cols-[4rem_minmax(0,1fr)_auto] sm:items-center sm:gap-4"
-            >
-              <span class="flex h-12 w-12 items-center justify-center bg-plate p-1.5 sm:h-16 sm:w-16"
-                ><img
-                  :src="item.image"
-                  alt=""
-                  width="64"
-                  height="64"
-                  loading="lazy"
-                  class="max-h-full object-contain mix-blend-multiply"
-              /></span>
-              <div class="min-w-0 flex-1">
-                <p lang="en" class="wrap-anywhere text-sm font-semibold">
-                  {{ item.title }}
-                </p>
-                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                  {{ item.quantity }} × {{ $n(item.price, "currency") }}
-                </p>
-              </div>
-              <span class="col-start-2 text-sm font-bold tabular-nums sm:col-start-auto">{{
-                $n(item.price * item.quantity, "currency")
-              }}</span>
-            </li>
-          </ul>
+          <CheckoutReceipt
+            v-if="cartStore.receipt?.userId === authStore.user.id"
+            :receipt="cartStore.receipt" />
           <p
             v-else
             class="py-8 text-center text-sm text-slate-500 dark:text-slate-400"

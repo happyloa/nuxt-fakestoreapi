@@ -8,6 +8,13 @@ export interface CartItem {
   quantity: number;
 }
 
+export interface CartReceipt {
+  id: string;
+  userId: number;
+  items: CartItem[];
+  total: number;
+}
+
 /** Local storage is untrusted: only restore bounded, valid product snapshots. */
 export function parseStoredCart(value: string | null): CartItem[] {
   if (!value || value.length > 200_000) return [];

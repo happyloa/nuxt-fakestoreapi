@@ -111,6 +111,8 @@
       "removeItem": "Remove {title}"
     },
     "empty": "Your cart is empty.",
+    "receipt": "Demo checkout receipt",
+    "orderNumber": "Order number",
     "itemsHeading": "Items in your cart",
     "summary": {
       "title": "Order summary",
@@ -183,8 +185,6 @@
     "cartCreated": "Created cart #{id}.",
     "cartPatched": "Cart #{id} updated.",
     "cartRemoved": "Cart #{id} deleted.",
-    "userCreated": "Created user {username}.",
-    "userUpdated": "Updated user {username}.",
     "userDeleted": "Deleted user #{id}.",
     "checkoutSuccess": "Checkout complete! Order #{id} is ready.",
     "checkoutLogin": "Log in to checkout your cart.",
@@ -273,7 +273,7 @@
       "singleDescription": "Retrieve a full profile from /users/:id.",
       "createTitle": "Create user",
       "createDescription": "POST a new user record with nested address data.",
-      "createSuccess": "User {username} created successfully.",
+      "createSuccess": "User #{id} created successfully.",
       "updateTitle": "Update user",
       "updateDescription": "Send PUT to replace a user or PATCH to change some fields.",
       "updateSuccess": "User #{id} updated successfully.",
