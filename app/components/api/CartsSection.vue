@@ -24,7 +24,7 @@ const queryForm = reactive({
   startDate: "",
   endDate: "",
 });
-const query = useApiOperation<Cart[]>([]);
+const query = useApiOperation<Cart[]>();
 const runQuery = () =>
   query.run(
     () =>
@@ -38,11 +38,11 @@ const runQuery = () =>
   );
 
 const byIdForm = reactive({ id: "" });
-const byId = useApiOperation<Cart | null>(null);
+const byId = useApiOperation<Cart>();
 const runById = () => byId.run(() => getCartById(Number(byIdForm.id)));
 
 const byUserForm = reactive({ userId: "" });
-const byUser = useApiOperation<Cart[]>([]);
+const byUser = useApiOperation<Cart[]>();
 const runByUser = () => byUser.run(() => getCartsByUser(Number(byUserForm.userId)));
 
 const createPayload = ref(
@@ -56,11 +56,11 @@ const createPayload = ref(
     2,
   ),
 );
-const create = useApiOperation<Cart | null>(null);
+const create = useApiOperation<Cart>();
 const runCreate = () =>
   create.runWithJson<CreateCartPayload>(createPayload.value, createCart, {
-    success: (cart) => t("api.carts.createSuccess", { id: cart!.id }),
-    onSuccess: (cart) => notifications.success(t("notifications.cartCreated", { id: cart!.id })),
+    success: (cart) => t("api.carts.createSuccess", { id: cart.id }),
+    onSuccess: (cart) => notifications.success(t("notifications.cartCreated", { id: cart.id })),
   });
 
 const updateForm = reactive({
@@ -68,19 +68,19 @@ const updateForm = reactive({
   method: "PUT" as UpdateMethod,
   payload: '{\n  "products": [{ "productId": 1, "quantity": 2 }]\n}',
 });
-const update = useApiOperation<Cart | null>(null);
+const update = useApiOperation<Cart>();
 const runUpdate = () =>
   update.runWithJson<UpdateCartPayload>(
     updateForm.payload,
     (payload) => updateCart(Number(updateForm.id), payload, updateForm.method),
     {
-      success: (cart) => t("api.carts.updateSuccess", { id: cart!.id }),
-      onSuccess: (cart) => notifications.info(t("notifications.cartPatched", { id: cart!.id })),
+      success: (cart) => t("api.carts.updateSuccess", { id: cart.id }),
+      onSuccess: (cart) => notifications.info(t("notifications.cartPatched", { id: cart.id })),
     },
   );
 
 const deleteForm = reactive({ id: "" });
-const remove = useApiOperation<Cart | null>(null);
+const remove = useApiOperation<Cart>();
 const runDelete = () => {
   const id = deleteForm.id;
   return remove.run(() => deleteCart(Number(id)), {
@@ -174,25 +174,11 @@ const runDelete = () => {
         :state="update.state"
         :action="$t('api.actions.update')"
         @submit="runUpdate">
-        <div class="grid gap-4 sm:grid-cols-2">
-          <BaseInput
-            v-model="updateForm.id"
-            type="number"
-            min="1"
-            :label="$t('api.fields.cartId')"
-            required />
-          <BaseSelect
-            v-model="updateForm.method"
-            :label="$t('api.fields.method')"
-            :options="[
-              { label: 'PUT', value: 'PUT' },
-              { label: 'PATCH', value: 'PATCH' },
-            ]" />
-        </div>
-        <BaseTextarea
-          v-model="updateForm.payload"
-          :label="$t('api.fields.payload')"
-          :rows="6" />
+        <ApiUpdateFields
+          v-model:id="updateForm.id"
+          v-model:method="updateForm.method"
+          v-model:payload="updateForm.payload"
+          :id-label="$t('api.fields.cartId')" />
       </ApiOperationCard>
 
       <ApiOperationCard

@@ -22,7 +22,8 @@ export default defineEventHandler((event) => {
     || (origin && origin !== getRequestURL(event).origin)) {
     throw createError({ statusCode: 403, statusMessage: "Cross-origin requests are not allowed" });
   }
-  if (!getHeader(event, "content-type")?.toLowerCase().startsWith("application/json") && event.method !== "DELETE") {
+  const mediaType = getHeader(event, "content-type")?.split(";", 1)[0]?.trim().toLowerCase();
+  if (event.method !== "DELETE" && mediaType !== "application/json") {
     throw createError({ statusCode: 415, statusMessage: "JSON input is required" });
   }
   if (Number(getHeader(event, "content-length")) > MAX_API_BODY_BYTES) {

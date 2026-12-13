@@ -2,7 +2,7 @@ export interface ApiOperationState<T> {
   loading: boolean;
   error: string;
   success: string;
-  result: T;
+  result: T | null;
 }
 
 interface RunOptions<T> {
@@ -16,14 +16,14 @@ interface RunOptions<T> {
  * API 操作台每張卡片的 loading / error / success / result 狀態與執行流程。
  * 搭配 ApiOperationCard 使用：<ApiOperationCard :state="op.state" @submit="..." />
  */
-export function useApiOperation<T>(initialResult: T) {
+export function useApiOperation<T>() {
   const { t } = useI18n();
 
   const state = reactive<ApiOperationState<T>>({
     loading: false,
     error: "",
     success: "",
-    result: initialResult,
+    result: null,
   }) as ApiOperationState<T>;
 
   // ofetch 的錯誤訊息是未在地化的英文（含方法與網址），改依狀態碼顯示語系文案。
@@ -45,11 +45,12 @@ export function useApiOperation<T>(initialResult: T) {
   };
 
   const run = async (task: () => Promise<T>, options: RunOptions<T> = {}) => {
+    if (state.loading) return;
     state.loading = true;
     state.error = "";
     state.success = "";
     // 清掉上一次的結果，避免錯誤訊息旁邊仍顯示舊的回應。
-    state.result = initialResult;
+    state.result = null;
     try {
       const result = await task();
       state.result = result;
@@ -68,12 +69,13 @@ export function useApiOperation<T>(initialResult: T) {
     task: (payload: P) => Promise<T>,
     options?: RunOptions<T>,
   ) => {
+    if (state.loading) return;
     let payload: P;
     try {
       payload = JSON.parse(text);
     } catch {
       state.success = "";
-      state.result = initialResult;
+      state.result = null;
       state.error = t("api.errors.invalidJson");
       return;
     }

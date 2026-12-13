@@ -16,17 +16,17 @@ const notifications = useNotificationsStore();
 const categoryLabel = useCategoryLabel();
 
 const queryForm = reactive({ category: "all", limit: 6, sort: "asc" as "asc" | "desc" });
-const query = useApiOperation<Product[]>([]);
+const query = useApiOperation<Product[]>();
 const runQuery = () =>
   query.run(() => queryProducts(queryForm), {
     success: (products) => t("api.products.querySuccess", { count: products.length }),
   });
 
 const byIdForm = reactive({ id: "" });
-const byId = useApiOperation<Product | null>(null);
+const byId = useApiOperation<Product>();
 const runById = () => byId.run(() => getProductById(Number(byIdForm.id)));
 
-const categories = useApiOperation<string[]>([]);
+const categories = useApiOperation<string[]>();
 const runCategories = () => categories.run(getProductCategories);
 
 const updateForm = reactive({
@@ -34,20 +34,20 @@ const updateForm = reactive({
   method: "PUT" as UpdateMethod,
   payload: '{\n  "title": "Updated title"\n}',
 });
-const update = useApiOperation<Product | null>(null);
+const update = useApiOperation<Product>();
 const runUpdate = () =>
   update.runWithJson<UpdateProductPayload>(
     updateForm.payload,
     (payload) => updateProduct(Number(updateForm.id), payload, updateForm.method),
     {
-      success: (product) => t("api.products.updateSuccess", { id: product!.id }),
+      success: (product) => t("api.products.updateSuccess", { id: product.id }),
       onSuccess: (product) =>
-        notifications.success(t("notifications.productUpdated", { title: product!.title })),
+        notifications.success(t("notifications.productUpdated", { title: product.title })),
     },
   );
 
 const deleteForm = reactive({ id: "" });
-const remove = useApiOperation<Product | null>(null);
+const remove = useApiOperation<Product>();
 const runDelete = () => {
   const id = deleteForm.id;
   return remove.run(() => deleteProduct(Number(id)), {
@@ -125,25 +125,11 @@ const runDelete = () => {
         :state="update.state"
         :action="$t('api.actions.update')"
         @submit="runUpdate">
-        <div class="grid gap-4 sm:grid-cols-2">
-          <BaseInput
-            v-model="updateForm.id"
-            type="number"
-            min="1"
-            :label="$t('api.fields.productId')"
-            required />
-          <BaseSelect
-            v-model="updateForm.method"
-            :label="$t('api.fields.method')"
-            :options="[
-              { label: 'PUT', value: 'PUT' },
-              { label: 'PATCH', value: 'PATCH' },
-            ]" />
-        </div>
-        <BaseTextarea
-          v-model="updateForm.payload"
-          :label="$t('api.fields.payload')"
-          :rows="6" />
+        <ApiUpdateFields
+          v-model:id="updateForm.id"
+          v-model:method="updateForm.method"
+          v-model:payload="updateForm.payload"
+          :id-label="$t('api.fields.productId')" />
       </ApiOperationCard>
 
       <ApiOperationCard

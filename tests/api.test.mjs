@@ -81,6 +81,8 @@ test("cross-site, non-JSON and oversized writes are rejected before any handler 
   assert.equal((await request("/api/auth/session", { method: "POST", body, headers: { origin: "https://evil.example" } })).status, 403);
   assert.equal((await request("/api/auth/session", { method: "POST", body, headers: { "sec-fetch-site": "cross-site" } })).status, 403);
   assert.equal((await request("/api/auth/session", { method: "POST", body, headers: { "content-type": "text/plain" } })).status, 415);
+  assert.equal((await request("/api/auth/session", { method: "POST", body, headers: { "content-type": "application/jsonp" } })).status, 415);
+  assert.equal((await request("/api/auth/session", { method: "POST", body, headers: { "content-type": "Application/JSON; charset=utf-8" } })).status, 200);
   const oversized = JSON.stringify({ value: "x".repeat(MAX_API_BODY_BYTES) });
   assert.equal((await request("/api/auth/session", { method: "POST", body: oversized })).status, 413);
 });

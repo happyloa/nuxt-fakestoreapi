@@ -18,7 +18,7 @@ const { t } = useI18n();
 const notifications = useNotificationsStore();
 
 const byIdForm = reactive({ id: "" });
-const byId = useApiOperation<User | null>(null);
+const byId = useApiOperation<User>();
 const runById = () => byId.run(() => getUserById(Number(byIdForm.id)));
 
 const createPayload = ref(
@@ -41,16 +41,16 @@ const createPayload = ref(
     2,
   ),
 );
-const create = useApiOperation<User | null>(null);
+const create = useApiOperation<User>();
 const runCreate = () =>
   create.runWithJson<CreateUserPayload>(createPayload.value, createUser, {
-    success: (user) => t("api.users.createSuccess", { username: user!.username }),
+    success: (user) => t("api.users.createSuccess", { username: user.username }),
     onSuccess: (user) =>
-      notifications.success(t("notifications.userCreated", { username: user!.username })),
+      notifications.success(t("notifications.userCreated", { username: user.username })),
   });
 
 const queryForm = reactive({ limit: 5, sort: "desc" as "asc" | "desc" });
-const query = useApiOperation<User[]>([]);
+const query = useApiOperation<User[]>();
 const runQuery = () =>
   query.run(() => getUsers({ limit: queryForm.limit || undefined, sort: queryForm.sort }), {
     success: (users) => t("api.users.querySuccess", { count: users.length }),
@@ -61,20 +61,20 @@ const updateForm = reactive({
   method: "PUT" as UpdateMethod,
   payload: '{\n  "phone": "02-8888888"\n}',
 });
-const update = useApiOperation<User | null>(null);
+const update = useApiOperation<User>();
 const runUpdate = () =>
   update.runWithJson<UpdateUserPayload>(
     updateForm.payload,
     (payload) => updateUser(Number(updateForm.id), payload, updateForm.method),
     {
-      success: (user) => t("api.users.updateSuccess", { id: user!.id }),
+      success: (user) => t("api.users.updateSuccess", { id: user.id }),
       onSuccess: (user) =>
-        notifications.info(t("notifications.userUpdated", { username: user!.username })),
+        notifications.info(t("notifications.userUpdated", { username: user.username })),
     },
   );
 
 const deleteForm = reactive({ id: "" });
-const remove = useApiOperation<User | null>(null);
+const remove = useApiOperation<User>();
 const runDelete = () => {
   const id = deleteForm.id;
   return remove.run(() => deleteUser(Number(id)), {
@@ -147,25 +147,11 @@ const runDelete = () => {
         :state="update.state"
         :action="$t('api.actions.update')"
         @submit="runUpdate">
-        <div class="grid gap-4 sm:grid-cols-2">
-          <BaseInput
-            v-model="updateForm.id"
-            type="number"
-            min="1"
-            :label="$t('api.fields.userId')"
-            required />
-          <BaseSelect
-            v-model="updateForm.method"
-            :label="$t('api.fields.method')"
-            :options="[
-              { label: 'PUT', value: 'PUT' },
-              { label: 'PATCH', value: 'PATCH' },
-            ]" />
-        </div>
-        <BaseTextarea
-          v-model="updateForm.payload"
-          :label="$t('api.fields.payload')"
-          :rows="6" />
+        <ApiUpdateFields
+          v-model:id="updateForm.id"
+          v-model:method="updateForm.method"
+          v-model:payload="updateForm.payload"
+          :id-label="$t('api.fields.userId')" />
       </ApiOperationCard>
 
       <ApiOperationCard

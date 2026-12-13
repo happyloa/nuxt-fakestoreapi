@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { ApiOperationState } from "~/composables/useApiOperation";
 
-const props = withDefaults(
+withDefaults(
   defineProps<{
     title: string;
     description?: string;
@@ -17,11 +17,6 @@ const props = withDefaults(
 );
 
 defineEmits<{ (e: "submit"): void }>();
-
-const hasResult = computed(() => {
-  const { result } = props.state;
-  return Array.isArray(result) ? result.length > 0 : result != null;
-});
 </script>
 
 <template>
@@ -48,7 +43,7 @@ const hasResult = computed(() => {
       }}</BaseAlert>
     </div>
     <ApiResultViewer
-      v-if="hasResult"
+      v-if="state.result != null"
       :label="resultLabel || $t('api.results.response')"
       :value="state.result"
     />

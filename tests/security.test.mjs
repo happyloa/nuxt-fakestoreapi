@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash, generateKeyPairSync } from 'node:crypto';
 import { once } from 'node:events';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join, sep } from 'node:path';
@@ -33,6 +33,23 @@ test('Nitro glob and archive helpers still match and archive files with the secu
     assert.deepEqual(entries.sort(), expected);
   } finally {
     archive.abort();
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test('node-pre-gyp can still create and extract a gzipped tarball with the tar override', async () => {
+  const tar = createRequire(require.resolve('@mapbox/node-pre-gyp'))('tar');
+  const directory = mkdtempSync(join(tmpdir(), 'storefront-tar-'));
+  try {
+    const file = join(directory, 'fixture.tar.gz');
+    const cwd = join(directory, 'output');
+    mkdirSync(cwd);
+    mkdirSync(join(directory, 'package'));
+    writeFileSync(join(directory, 'package', 'fixture.txt'), 'fixture');
+    await tar.create({ cwd: directory, file, gzip: true }, ['package']);
+    await tar.extract({ cwd, file, strip: 1 });
+    assert.equal(readFileSync(join(cwd, 'fixture.txt'), 'utf8'), 'fixture');
+  } finally {
     rmSync(directory, { recursive: true, force: true });
   }
 });
