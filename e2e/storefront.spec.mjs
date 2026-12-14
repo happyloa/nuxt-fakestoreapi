@@ -64,10 +64,10 @@ test("member retry, cache reuse and logout invalidation", async ({ page }) => {
   await follow(page, "會員列表");
   await button(page, "重新載入").click();
   await page.getByRole("searchbox").fill("mor_2314");
-  await expect(main(page)).toContainText("mor_2314");
+  await expect(page.locator('[aria-labelledby="user-list-heading"] ul')).toContainText("mor_2314");
   await follow(page, "我的帳號");
   await follow(page, "會員列表");
-  await expect(main(page)).toContainText("mor_2314");
+  await expect(page.locator('[aria-labelledby="user-list-heading"] ul')).toContainText("mor_2314");
   expect(hits).toBe(2);
   await follow(page, "我的帳號");
   await button(page, "登出帳號").click();
@@ -75,7 +75,7 @@ test("member retry, cache reuse and logout invalidation", async ({ page }) => {
   await button(page, "登入").click();
   await expect(button(page, "登出帳號")).toBeVisible();
   await follow(page, "會員列表");
-  await expect(main(page)).toContainText("mor_2314");
+  await expect(page.locator('[aria-labelledby="user-list-heading"] ul')).toContainText("mor_2314");
   expect(hits).toBe(3);
 });
 
@@ -94,7 +94,9 @@ test("quantity floor, explicit removal, guest redirect, receipt and logout", asy
   await openPage(page, "/product/1");
   await button(page, "加入購物車").click();
   await follow(page, "購物車 1");
-  await page.reload();
+  await expect(button(page, "示範結帳")).toBeVisible();
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await page.locator("header button[aria-pressed]").first().waitFor({ state: "attached" });
   await button(page, "示範結帳").click();
   await expect(page).toHaveURL(/login.*redirect/);
   await button(page, "登入").click();
