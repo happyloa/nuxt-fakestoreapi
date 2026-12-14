@@ -82,16 +82,9 @@ const stepClass =
             <button
               type="button"
               :class="stepClass"
-              :aria-label="
-                item.quantity === 1
-                  ? $t('cart.a11y.removeItem', { title: item.title })
-                  : $t('cart.a11y.decreaseQty', { title: item.title })
-              "
-              @click="
-                item.quantity === 1
-                  ? $emit('remove', item.id)
-                  : $emit('decrement', item.id)
-              "
+              :disabled="item.quantity <= 1"
+              :aria-label="$t('cart.a11y.decreaseQty', { title: item.title })"
+              @click="$emit('decrement', item.id)"
             >
               −
             </button>
@@ -115,6 +108,7 @@ const stepClass =
             <button
               type="button"
               class="min-h-6 py-1 text-xs text-slate-500 underline underline-offset-4 hover:text-slate-900 dark:text-slate-400 dark:hover:text-paper"
+              :aria-label="$t('cart.a11y.removeItem', { title: item.title })"
               @click="$emit('remove', item.id)"
             >
               {{ $t("cart.remove") }}

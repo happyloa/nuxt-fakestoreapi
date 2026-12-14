@@ -1,6 +1,9 @@
 import { defineStore } from "pinia";
 import { getUsers } from "~/services/fakestore/users";
 import type { User } from "#shared/types/fakestore";
+import { isFresh, sharedRequest } from "~/utils/page-cache";
+
+const request = sharedRequest<User[]>();
 
 /**
  * 會員頁的使用者清單。API 操作台的使用者 CRUD 直接呼叫 services，不寫入這裡。
@@ -9,14 +12,21 @@ import type { User } from "#shared/types/fakestore";
 export const useUsersStore = defineStore("users", {
   state: () => ({
     users: [] as User[],
-    loaded: false,
+    loadedAt: 0,
   }),
+  getters: {
+    loaded: (state) => state.loadedAt > 0,
+  },
   actions: {
     /** 已有資料時沿用 store 內容。 */
     async loadUsers() {
-      if (this.loaded) return;
-      this.users = await getUsers();
-      this.loaded = true;
+      if (isFresh(this.loadedAt)) return;
+      // $reset replaces the array, invalidating any previous session's request.
+      const session = this.users;
+      const users = await request(session, () => getUsers());
+      if (session !== this.users) return;
+      this.users = users;
+      this.loadedAt = Date.now();
     },
   },
 });

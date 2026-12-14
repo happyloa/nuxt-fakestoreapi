@@ -1,4 +1,9 @@
 {
+  "validation": {
+    "required": "請填寫或選擇標示的欄位。",
+    "url": "請輸入以 https:// 或 http:// 開頭的完整網址。",
+    "number": "請檢查數值範圍和小數位數。"
+  },
   "header": {
     "theme": {
       "toggleLabel": "深色模式",

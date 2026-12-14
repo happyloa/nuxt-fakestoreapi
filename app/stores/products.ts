@@ -1,6 +1,9 @@
 import { defineStore } from "pinia";
 import type { Product } from "#shared/types/fakestore";
 import type { CatalogPayload } from "#shared/types/storefront";
+import { isFresh, sharedRequest } from "~/utils/page-cache";
+
+const request = sharedRequest<CatalogPayload>();
 
 /**
  * 商店頁使用的商品目錄（來自有快取的 /api/catalog）。
@@ -11,13 +14,17 @@ import type { CatalogPayload } from "#shared/types/storefront";
 export const useProductsStore = defineStore("products", {
   state: () => ({
     products: [] as Product[],
-    catalogLoaded: false,
+    catalogAt: 0,
+    categoriesAt: 0,
+    detailTimes: {} as Record<number, number>,
     details: {} as Record<number, Product>,
     categories: [] as string[],
   }),
   getters: {
+    catalogLoaded: (state) => state.catalogAt > 0,
     productById: (state) => (id: number) =>
-      state.products.find((product) => product.id === id) ?? state.details[id],
+      (isFresh(state.catalogAt) ? state.products.find((item) => item.id === id) : undefined)
+      ?? (isFresh(state.detailTimes[id] ?? 0) ? state.details[id] : undefined),
     total: (state) => state.products.length,
     /** 各分類的商品數，key 為分類 id */
     categoryCounts: (state) =>
@@ -34,17 +41,19 @@ export const useProductsStore = defineStore("products", {
   actions: {
     /** 載入完整目錄；已有資料時沿用，切換頁面不會重複下載。 */
     async loadCatalog() {
-      if (this.catalogLoaded) return;
-      const catalog = await $fetch<CatalogPayload>("/api/catalog");
+      if (isFresh(this.catalogAt)) return;
+      const catalog = await request(this, () => $fetch<CatalogPayload>("/api/catalog"));
       this.products = catalog.products;
       this.categories = catalog.categories;
-      this.catalogLoaded = true;
+      this.catalogAt = this.categoriesAt = Date.now();
+      this.detailTimes = {};
       this.details = {};
     },
     /** 只需要分類時使用，避免頁面 payload 夾帶整份商品。 */
     async loadCategories() {
-      if (this.categories.length) return;
-      this.categories = (await $fetch<CatalogPayload>("/api/catalog")).categories;
+      if (isFresh(this.categoriesAt)) return;
+      this.categories = (await request(this, () => $fetch<CatalogPayload>("/api/catalog"))).categories;
+      this.categoriesAt = Date.now();
     },
   },
 });

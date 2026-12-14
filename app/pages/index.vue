@@ -12,9 +12,7 @@ const {
   return true;
 });
 
-const isPageLoading = computed(() =>
-  !productsStore.catalogLoaded && (status.value === "idle" || status.value === "pending"),
-);
+const isPageLoading = usePageLoading(status, () => productsStore.catalogLoaded);
 
 const pageError = computed(() => {
   if (asyncError.value) {
@@ -68,7 +66,7 @@ usePageSeo(() => ({
         </p>
       </div>
       <ProductFilterPanel
-        v-if="!isPageLoading"
+        :loading="isPageLoading"
         :categories="productsStore.categories"
         :counts="productsStore.categoryCounts"
         :total="productsStore.total"

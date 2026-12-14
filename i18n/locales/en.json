@@ -1,4 +1,9 @@
 {
+  "validation": {
+    "required": "Fill in or select the highlighted field.",
+    "url": "Enter a complete URL starting with https:// or http://.",
+    "number": "Check the allowed range and decimal places."
+  },
   "header": {
     "theme": {
       "toggleLabel": "Dark mode",

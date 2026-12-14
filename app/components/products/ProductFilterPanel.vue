@@ -4,6 +4,7 @@ const props = withDefaults(
     categories?: string[];
     /** 各分類的商品數，key 為分類 id */
     counts?: Record<string, number>;
+    loading?: boolean;
     total?: number;
     selectedCategory?: string;
     sortOrder?: "asc" | "desc";
@@ -48,22 +49,25 @@ const sortOptions = computed(() => [
       role="group"
       :aria-label="t('products.filters.categoryLabel')"
     >
-      <button
-        v-for="category in categories"
-        :key="category.value"
-        type="button"
-        :aria-pressed="selectedCategory === category.value"
-        class="relative flex min-h-13 shrink-0 items-start gap-1 text-[15px] font-semibold underline-offset-[10px] transition-colors focus-visible:-outline-offset-4"
-        :class="tabClass(selectedCategory === category.value)"
-        @click="emit('update:category', category.value)"
-      >
-        <span class="self-center">{{ category.label }}</span
-        ><span class="sr-only"> (</span
-        ><span class="mt-3 font-mono text-[11px] tabular-nums">{{
-          category.count
-        }}</span
-        ><span class="sr-only">)</span>
-      </button>
+      <BaseSkeleton v-if="loading" class="my-4 h-5 w-3/4 max-w-lg" />
+      <template v-else>
+        <button
+          v-for="category in categories"
+          :key="category.value"
+          type="button"
+          :aria-pressed="selectedCategory === category.value"
+          class="relative flex min-h-13 shrink-0 items-start gap-1 text-[15px] font-semibold underline-offset-[10px] transition-colors focus-visible:-outline-offset-4"
+          :class="tabClass(selectedCategory === category.value)"
+          @click="emit('update:category', category.value)"
+        >
+          <span class="self-center">{{ category.label }}</span
+          ><span class="sr-only"> (</span
+          ><span class="mt-3 font-mono text-[11px] tabular-nums">{{
+            category.count
+          }}</span
+          ><span class="sr-only">)</span>
+        </button>
+      </template>
     </div>
     <div
       class="flex flex-col gap-4 border-t border-rule py-5 sm:flex-row sm:items-end dark:border-rule-dark"

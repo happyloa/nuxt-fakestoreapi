@@ -44,7 +44,7 @@ const handleCheckout = async () => {
   } catch (error) {
     // The session expired or was cleared elsewhere: sign out here too.
     if ((error as { statusCode?: number } | null)?.statusCode === 401) {
-      authStore.user = null;
+      authStore.clearSession();
       return goToLogin();
     }
     notifications.error(t("notifications.checkoutError"));

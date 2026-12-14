@@ -16,7 +16,7 @@ const deferred = () => {
 function createStores(t, fetch) {
   const pinia = createPinia();
   setActivePinia(pinia);
-  const globals = { ref, computed, useRequestFetch: () => fetch, useCartStore, $fetch: fetch };
+  const globals = { ref, computed, useRequestFetch: () => fetch, useCartStore, useUsersStore: () => ({ $reset() {} }), $fetch: fetch };
   const previous = Object.fromEntries(Object.keys(globals).map((key) => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
   Object.assign(globalThis, globals);
   t.after(() => {

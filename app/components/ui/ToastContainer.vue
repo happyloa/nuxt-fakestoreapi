@@ -15,7 +15,7 @@ const variantClasses: Record<Toast["variant"], string> = {
 // 焦點離開整個通知區時才恢復計時。
 const onFocusOut = (event: FocusEvent) => {
   const container = event.currentTarget as HTMLElement;
-  if (!container.contains(event.relatedTarget as Node | null)) notifications.resume();
+  if (!container.contains(event.relatedTarget as Node | null)) notifications.resume("focus");
 };
 </script>
 
@@ -33,9 +33,9 @@ const onFocusOut = (event: FocusEvent) => {
       aria-live="polite"
       aria-atomic="false"
       class="fixed left-4 right-4 top-20 z-[60] flex flex-col gap-2 sm:left-auto sm:w-96"
-      @mouseenter="notifications.pause"
-      @mouseleave="notifications.resume"
-      @focusin="notifications.pause"
+      @mouseenter="notifications.pause('hover')"
+      @mouseleave="notifications.resume('hover')"
+      @focusin="notifications.pause('focus')"
       @focusout="onFocusOut">
       <div
         v-for="toast in toasts"

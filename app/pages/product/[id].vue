@@ -30,9 +30,7 @@ const {
           : undefined,
   },
 );
-const loading = computed(() =>
-  !product.value && (status.value === "idle" || status.value === "pending"),
-);
+const loading = usePageLoading(status, () => product.value?.id === productId.value);
 
 const notFound = { statusCode: 404, statusMessage: "Product not found" };
 if (import.meta.server) {
@@ -44,7 +42,9 @@ if (import.meta.server) {
 
   // 只在瀏覽器保留單獨載入的商品，避免 SSR 重複傳送同一份資料。
   watch(product, (item) => {
-    if (item && !productsStore.catalogLoaded) productsStore.details[item.id] = item;
+    if (!item || productsStore.productById(item.id) === item) return;
+    productsStore.details[item.id] = item;
+    productsStore.detailTimes[item.id] = Date.now();
   }, { immediate: true });
 }
 

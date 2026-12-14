@@ -35,7 +35,7 @@ const submit = () => {
     >
       {{ $t("auth.login.demoHint") }}
     </p>
-    <form class="space-y-4" @submit.prevent="submit">
+    <ValidatedForm class="space-y-4" @submit="submit">
       <BaseInput
         v-model="form.username"
         autocomplete="username"
@@ -52,7 +52,7 @@ const submit = () => {
       <BaseButton type="submit" :loading="loading" block>
         {{ $t("auth.login.submit") }}
       </BaseButton>
-    </form>
+    </ValidatedForm>
     <BaseAlert v-if="error" variant="error">
       {{ error }}
     </BaseAlert>

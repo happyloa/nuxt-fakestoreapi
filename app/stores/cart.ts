@@ -54,7 +54,6 @@ export const useCartStore = defineStore("cart", {
       if (this.loading) return;
       const item = this.items.find((item) => item.id === id);
       if (item && item.quantity > 1) item.quantity--;
-      else this.removeItem(id);
     },
     /** Empty the cart; the last order stays available on the account page. */
     clear() {

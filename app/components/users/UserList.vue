@@ -15,7 +15,7 @@ withDefaults(defineProps<Props>(), {
   search: "",
 });
 
-const emit = defineEmits<{ (e: "update:search", value: string): void }>();
+const emit = defineEmits<{ "update:search": [value: string]; retry: [] }>();
 </script>
 
 <template>
@@ -40,7 +40,8 @@ const emit = defineEmits<{ (e: "update:search", value: string): void }>();
       <BaseSkeleton v-for="index in 4" :key="index" class="h-40 w-full" />
     </div>
     <BaseAlert v-else-if="error" variant="error">
-      {{ error }}
+      <p class="mb-3">{{ error }}</p>
+      <BaseButton variant="outline" size="sm" @click="emit('retry')">{{ $t("ui.retry") }}</BaseButton>
     </BaseAlert>
     <p
       v-else-if="!users.length"

@@ -26,7 +26,6 @@ const form = reactive({
 });
 
 const handleSubmit = () => {
-  // 欄位皆有原生 required，瀏覽器會在送出前攔截空欄位並聚焦。
   emit("submit", {
     title: form.title,
     price: Number(form.price),
@@ -38,7 +37,7 @@ const handleSubmit = () => {
 </script>
 
 <template>
-  <form class="space-y-6" @submit.prevent="handleSubmit">
+  <ValidatedForm class="space-y-6" @submit="handleSubmit">
     <div class="grid gap-6 sm:grid-cols-2">
       <BaseInput
         v-model="form.title"
@@ -84,5 +83,5 @@ const handleSubmit = () => {
     <BaseButton type="submit" :loading="loading" block>
       {{ $t("products.form.submit") }}
     </BaseButton>
-  </form>
+  </ValidatedForm>
 </template>

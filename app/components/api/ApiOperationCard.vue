@@ -26,7 +26,7 @@ defineEmits<{ (e: "submit"): void }>();
       :description="description"
       :level="3"
     />
-    <form class="space-y-4" @submit.prevent="$emit('submit')">
+    <ValidatedForm class="space-y-4" @submit="$emit('submit')">
       <slot />
       <BaseButton
         type="submit"
@@ -34,7 +34,7 @@ defineEmits<{ (e: "submit"): void }>();
         :variant="destructive ? 'outline' : 'primary'"
         >{{ action }}</BaseButton
       >
-    </form>
+    </ValidatedForm>
     <BaseAlert v-if="state.error" variant="error">{{ state.error }}</BaseAlert>
     <!-- 一直存在的狀態區域只替換文字，螢幕閱讀器才會穩定念出結果。 -->
     <div role="status">

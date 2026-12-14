@@ -38,10 +38,14 @@ export const useAuthStore = defineStore("auth", () => {
       return false;
     } finally { loading.value = false; }
   };
+  const clearSession = () => {
+    user.value = null;
+    useUsersStore().$reset();
+  };
   const logoutUser = async () => {
     await $fetch("/api/auth/session", { method: "DELETE" });
-    user.value = null;
+    clearSession();
     useCartStore().reset();
   };
-  return { user, loading, loginError, initialized, isAuthenticated, fetchUser, loginUser, logoutUser };
+  return { user, loading, loginError, initialized, isAuthenticated, fetchUser, loginUser, logoutUser, clearSession };
 });

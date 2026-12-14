@@ -5,13 +5,11 @@ const { t } = useI18n();
 
 definePageMeta({ middleware: "auth" });
 
-const { status, error } = await useLazyAsyncData("users", async () => {
+const { status, error, refresh } = await useLazyAsyncData("users", async () => {
   await usersStore.loadUsers();
   return true;
 });
-const loading = computed(() =>
-  !usersStore.loaded && (status.value === "idle" || status.value === "pending"),
-);
+const loading = usePageLoading(status, () => usersStore.loaded);
 
 /**
  * 提供使用者清單搜尋，展示 Fake Store API 的使用者資料能力。
@@ -44,6 +42,7 @@ usePageSeo(() => ({
       :loading="loading"
       :error="error ? t('errors.load') : ''"
       :search="search"
+      @retry="refresh()"
       @update:search="search = $event"
     />
   </div>
