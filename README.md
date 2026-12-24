@@ -6,7 +6,7 @@
 
 ## 開發
 
-需要 Node.js `^22.22.3`、`^24.15.0` 或 `>=26`（`.node-version` 固定 `24.21.0`），以及 npm `12.2.1` 以上（lockfile v4 需要）。版本不符時 `engine-strict` 會擋下安裝。
+需要 Node.js `^22.22.3`、`^24.15.0` 或 `>=26`（`.node-version` 固定 `24.24.0`），以及 npm `12.2.1` 以上（原生補丁功能需要）。版本不符時 `engine-strict` 會擋下安裝。
 
 ```bash
 npm install -g npm@12.2.3
@@ -22,6 +22,7 @@ Windows 若升級後 `npm --version` 沒變，改用：`npm.cmd install --global
 | --- | --- |
 | `npm test` | 離線測試 |
 | `npm run verify` | typecheck + 測試 + 安全稽核 |
+| `npm run test:e2e` | 用假上游跑 Playwright；要先 `npm run build`，沒裝 Playwright 瀏覽器可設 `E2E_CHANNEL=chrome` |
 | `npm run build` / `npm start` | Node 建置與啟動（`start` 會設定 `NODE_ENV=production`） |
 | `npm run build:cloudflare` | 先跑測試，再輸出 Cloudflare Pages 的 `dist` |
 
@@ -49,7 +50,8 @@ Cloudflare Pages 從 `main` 自動部署：build command `npm run build:cloudfla
 ## 維護
 
 - 刻意保留的主版本：`h3` 1（Nitro 2 需要）、`typescript` 6（`vue-tsc` 需要 `typescript/lib/tsc`）、`@types/node` 24（對應執行環境）。
-- `overrides` 中的 `glob`、`minimatch`、`node-forge`：上層套件的版本範圍含已知漏洞，需保留。
+- `overrides` 中的 `minimatch`、`node-forge`，以及 `@mapbox/node-pre-gyp` 的 `tar`：上層套件的版本範圍含已知漏洞，需保留。
+- 更新套件用 `npm update --save --min-release-age=3`，避開剛發布、還沒人驗證過的版本。
 - 上游未修的漏洞可用 npm 原生補丁處理：補丁放在 `patches/`，並在 `package.json` 的 `patchedDependencies` 與 `scripts/security-patches.json` 登記版本、advisory 和檔案雜湊，`npm run audit:security` 會檢查補丁是否完整。目前沒有補丁。
-- esbuild 安裝腳本採版本白名單，升級後執行 `npm install-scripts approve esbuild` 與 `npm install-scripts prune`。
+- esbuild 安裝腳本採版本白名單，CI 以 `npm ci --strict-allow-scripts` 擋下未核准的安裝腳本；升級後執行 `npm install-scripts approve esbuild` 與 `npm install-scripts prune`。
 - 設計變數（顏色、字距、`meta` 小字）集中在 `app/assets/css/tailwind.css`。
