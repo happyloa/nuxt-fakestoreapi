@@ -150,6 +150,19 @@ test("items added before the stored cart is read are kept", (t) => {
   assert.deepEqual(cart.items.map(({ id, quantity }) => [id, quantity]), [[1, 4], [2, 7], [3, 1]]);
 });
 
+test("changes from another tab replace the cart and end the completed banner only when it has items", async (t) => {
+  const { cart } = createStores(t, async () => ({ id: "demo_tabs" }));
+  cart.addItem(product(1));
+  await cart.checkout();
+  cart.followOtherTab("[]");
+  assert.equal(cart.justCheckedOut, true);
+  cart.followOtherTab(JSON.stringify([{ ...product(2), quantity: 3 }]));
+  assert.equal(cart.count, 3);
+  assert.equal(cart.justCheckedOut, false);
+  cart.followOtherTab(null);
+  assert.deepEqual(cart.items, []);
+});
+
 test("clearing the cart keeps the last order, and the completed banner ends when shopping resumes", async (t) => {
   const { cart } = createStores(t, async () => ({ id: "demo_banner" }));
   cart.addItem(product(1));

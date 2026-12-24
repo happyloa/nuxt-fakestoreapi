@@ -2,10 +2,12 @@ import { createError, defineEventHandler, getCookie, getHeader, getRequestURL, s
 import { MAX_API_BODY_BYTES } from "../utils/request-body";
 import { SESSION_COOKIE_NAME } from "../utils/session";
 
+// "/api" and "/api/" are the API playground page, not an endpoint.
+const API_ENDPOINT = /^\/api\/[^?]/;
 const PRIVATE_API = /^\/api\/(auth|demo|playground)\//;
 
 export default defineEventHandler((event) => {
-  if (!event.path.startsWith("/api/")) {
+  if (!API_ENDPOINT.test(event.path)) {
     // Pages rendered for a signed-in visitor embed their profile in the
     // payload, so keep them out of shared caches.
     if (getCookie(event, SESSION_COOKIE_NAME)) {

@@ -25,6 +25,15 @@ const upstream = createServer(async (req, res) => {
   let body = "";
   for await (const chunk of req) body += chunk;
   const payload = body ? JSON.parse(body) : {};
+  // Like Fake Store, reject bad credentials with a plain-text body.
+  if (path === "/auth/login" && payload.password !== "83r5^_") {
+    res.writeHead(401, { "Content-Type": "text/html" }).end("username or password is incorrect");
+    return;
+  }
+  if (path === "/products/500") {
+    res.writeHead(503, { "Content-Type": "text/html" }).end("<h1>Unavailable</h1>");
+    return;
+  }
   res.setHeader("Content-Type", "application/json");
   if (req.method === "POST" && path === "/products") res.end(JSON.stringify({ ...payload, id: 21 }));
   else if (req.method === "POST" && ["/users", "/carts"].includes(path)) res.end('{"id":11}');
@@ -37,6 +46,9 @@ Object.assign(process.env, {
   HOST: "127.0.0.1", PORT: "4193", NUXT_SESSION_PASSWORD: randomUUID(),
   NUXT_FAKE_STORE_API_BASE: "http://127.0.0.1:" + upstream.address().port,
 });
+// Nitro only logs a failed listen, and the readiness check below would then be
+// answered by whatever already owns the port. Fail instead.
+process.on("uncaughtException", error => { console.error(error); process.exit(1); });
 await import("../scripts/start.mjs");
 process.on("disconnect", () => process.exit());
 const ready = await fetch("http://127.0.0.1:4193/login");

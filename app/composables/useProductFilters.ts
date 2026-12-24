@@ -42,6 +42,10 @@ export const useProductFilters = (productsSource: () => Product[]) => {
 
   // URL 同步加防抖：搜尋逐字輸入時不會每個字元都觸發 router.replace
   let queryTimer: ReturnType<typeof setTimeout> | null = null;
+  // 本頁自己送出的篩選狀態；導覽完成前使用者可能又打了字，不可用它蓋回去。
+  let sentFilters = "";
+  const filterKey = (category: string, sort: string, q: string) =>
+    JSON.stringify([category, sort, q]);
   const cancelSync = () => {
     if (queryTimer) clearTimeout(queryTimer);
     queryTimer = null;
@@ -52,6 +56,7 @@ export const useProductFilters = (productsSource: () => Product[]) => {
       // 下一頁載入期間舊頁面仍掛著；使用者已離開時不可再改網址，
       // 否則會取消他點的導覽，或把篩選參數加到下一頁上。
       if (router.currentRoute.value.path !== route.path) return;
+      sentFilters = filterKey(selectedCategory.value, sortOrder.value, searchQuery.value);
       // 保留 hash：Nuxt 在同頁移除 hash 時會捲回頂端（例如從 #catalog 連結進來）。
       router.replace({
         hash: route.hash,
@@ -71,10 +76,16 @@ export const useProductFilters = (productsSource: () => Product[]) => {
   watch([selectedCategory, sortOrder, searchQuery], updateQuery);
 
   watch(() => route.query, (query) => {
+    const category = qs(query.category) || "all";
+    const sort = qs(query.sort) === "desc" ? "desc" : "asc";
+    const q = qs(query.q);
+    const ownNavigation = filterKey(category, sort, q) === sentFilters;
+    sentFilters = "";
+    if (ownNavigation) return;
     cancelSync();
-    selectedCategory.value = qs(query.category) || "all";
-    sortOrder.value = qs(query.sort) === "desc" ? "desc" : "asc";
-    searchQuery.value = qs(query.q);
+    selectedCategory.value = category;
+    sortOrder.value = sort;
+    searchQuery.value = q;
   });
 
   onBeforeRouteLeave(cancelSync);

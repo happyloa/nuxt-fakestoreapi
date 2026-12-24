@@ -35,6 +35,8 @@ const loading = usePageLoading(status, () => product.value?.id === productId.val
 const notFound = { statusCode: 404, statusMessage: "Product not found" };
 if (import.meta.server) {
   if (error.value?.statusCode === 404) throw createError(notFound);
+  // 503 讓搜尋引擎稍後再來；不用 502，Cloudflare 可能會換成它自己的錯誤頁。
+  if (error.value) setResponseStatus(useRequestEvent()!, 503);
 } else {
   watch(error, (failure) => {
     if (failure?.statusCode === 404) showError({ ...notFound, fatal: true });

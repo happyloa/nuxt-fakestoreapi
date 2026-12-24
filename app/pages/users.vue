@@ -15,16 +15,13 @@ const loading = usePageLoading(status, () => usersStore.loaded);
  * 提供使用者清單搜尋，展示 Fake Store API 的使用者資料能力。
  */
 const filteredUsers = computed(() => {
-  if (!search.value) {
-    return usersStore.users;
-  }
-  const term = search.value.toLowerCase();
+  const term = search.value.trim().toLowerCase();
+  if (!term) return usersStore.users;
   return usersStore.users.filter((user) => {
     return (
       user.username.toLowerCase().includes(term) ||
       user.email.toLowerCase().includes(term) ||
-      user.name.firstname.toLowerCase().includes(term) ||
-      user.name.lastname.toLowerCase().includes(term)
+      `${user.name.firstname} ${user.name.lastname}`.toLowerCase().includes(term)
     );
   });
 });

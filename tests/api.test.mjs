@@ -30,7 +30,8 @@ globalThis.$fetch = async (url, options = {}) => {
   if (url === "https://upstream.test/products/category/html") return "<script>alert(1)</script>";
   if (url === "https://upstream.test/auth/login") {
     if (options.body?.password === "correct") return { token: token({ sub: 2 }) };
-    throw Object.assign(new Error("Unauthorized"), { statusCode: 401 });
+    const statusCode = options.body?.password === "blocked" ? 403 : 401;
+    throw Object.assign(new Error("Rejected"), { statusCode });
   }
   if (url === "https://upstream.test/users/2") return upstreamUser;
   throw new Error(`Unexpected upstream request: ${url}`);
@@ -49,6 +50,7 @@ app.use(createRouter()
   .get("/api/auth/me", me)
   .post("/api/demo/orders", orders)
   .use("/api/playground/**:path", playground)
+  .get("/api", () => "page")
   .get("/account", () => "page"));
 const listener = toNodeListener(app);
 
@@ -103,6 +105,8 @@ test("login seals only the public profile into a hardened cookie", async () => {
   assert.equal(session.authenticated, true);
   assert.equal(session.user.id, 2);
   assert.equal((await request("/api/auth/session", { method: "POST", body: { username: "mor_2314", password: "wrong" } })).status, 401);
+  // A firewall block is an outage, not a wrong password.
+  assert.equal((await request("/api/auth/session", { method: "POST", body: { username: "mor_2314", password: "blocked" } })).status, 502);
 });
 
 test("anonymous, tampered and foreign-key sessions are treated as signed out", async () => {
@@ -181,16 +185,19 @@ test("the playground relays only JSON objects or arrays and never follows redire
   assert.equal((await request("/api/playground/products/category/html")).status, 502);
 });
 
-test("upstream bodies must be JSON; an empty body means not found", async () => {
+test("upstream text stays text so its status survives; an empty body means not found", async () => {
   const parse = UPSTREAM_FETCH_OPTIONS.parseResponse;
   assert.equal(parse(""), null);
   assert.deepEqual(parse('{"id":1}'), { id: 1 });
-  assert.throws(() => parse("<html></html>"));
+  assert.equal(parse("<html></html>"), "<html></html>");
   await assert.rejects(getProduct({}, 999), (error) => error.statusCode === 404);
 });
 
 test("pages rendered for a signed-in visitor are kept out of shared caches", async () => {
   assert.equal((await request("/account")).headers.get("cache-control"), null);
   const { cookie } = await login();
-  assert.equal((await request("/account", { cookie })).headers.get("cache-control"), "private, no-store");
+  // "/api" and "/api/" are the playground page, not an endpoint.
+  for (const path of ["/account", "/api", "/api/", "/api/?tab=users"]) {
+    assert.equal((await request(path, { cookie })).headers.get("cache-control"), "private, no-store", path);
+  }
 });

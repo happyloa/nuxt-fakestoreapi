@@ -13,8 +13,10 @@ export default defineNuxtPlugin((nuxtApp) => {
     } finally {
       cart.restored = true;
     }
+    let following = false;
     cart.$subscribe(
       (_mutation, state) => {
+        if (following) return;
         try {
           localStorage.setItem(key, JSON.stringify(state.items));
         } catch {
@@ -23,6 +25,19 @@ export default defineNuxtPlugin((nuxtApp) => {
       },
       { detached: true, flush: "sync" },
     );
+    // Follow changes made in other tabs; otherwise the next change here would
+    // write back an old copy and drop what they added. Never store what was
+    // just received: a tab that is behind would undo the newer cart, and tabs
+    // could keep overwriting each other.
+    window.addEventListener("storage", (event) => {
+      if (event.key !== key || cart.loading) return;
+      following = true;
+      try {
+        cart.followOtherTab(event.newValue);
+      } finally {
+        following = false;
+      }
+    });
   };
 
   if (nuxtApp.isHydrating) nuxtApp.hooks.hookOnce("app:suspense:resolve", restore);

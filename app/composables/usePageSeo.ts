@@ -11,7 +11,7 @@ interface PageSeoInput {
 
 const DEFAULT_OG_IMAGE = "/og-image.jpg";
 const DEFAULT_OG_IMAGE_SIZE = { width: 1200, height: 630 };
-const NOINDEX_PATH = /\/(cart|account|login|api|users|products\/new)$/;
+const NOINDEX_PATH = /\/(cart|account|login|api|users|products\/new)\/?$/;
 
 /**
  * 統一頁面 SEO 設定：title、description、Open Graph、Twitter card 與 robots。

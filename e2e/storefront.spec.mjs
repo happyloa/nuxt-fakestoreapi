@@ -1,3 +1,4 @@
+import { get } from "node:http";
 import { test, expect } from "@playwright/test";
 
 const button = (page, name) => page.getByRole("button", { name, exact: typeof name === "string" }).first();
@@ -12,7 +13,8 @@ async function openPage(page, path) {
 async function login(page, target = "/account") {
   await openPage(page, "/login?redirect=" + target);
   await button(page, "登入").click();
-  await expect(page).toHaveURL(new RegExp(target + "$"));
+  // The login URL also ends with the target (?redirect=...), so compare the path.
+  await expect(page).toHaveURL(url => url.pathname === target);
 }
 test.beforeEach(async ({ page }) => {
   page.setDefaultTimeout(12_000);
@@ -65,7 +67,10 @@ test("member retry, cache reuse and logout invalidation", async ({ page }) => {
   await button(page, "重新載入").click();
   await page.getByRole("searchbox").fill("mor_2314");
   await expect(page.locator('[aria-labelledby="user-list-heading"] ul')).toContainText("mor_2314");
+  await page.getByRole("searchbox").fill("David Morrison ");
+  await expect(page.locator('[aria-labelledby="user-list-heading"] ul')).toContainText("mor_2314");
   await follow(page, "我的帳號");
+  await expect(button(page, "登出帳號")).toBeVisible();
   await follow(page, "會員列表");
   await expect(page.locator('[aria-labelledby="user-list-heading"] ul')).toContainText("mor_2314");
   expect(hits).toBe(2);
@@ -87,8 +92,9 @@ test("quantity floor, explicit removal, guest redirect, receipt and logout", asy
   await expect(minus).toBeDisabled();
   await button(page, /^增加/).click();
   await expect(main(page)).toContainText("219.90");
-  await minus.click();
+  await minus.press("Enter");
   await expect(minus).toBeDisabled();
+  await expect(minus).toBeFocused();
   await button(page, /^移除/).click();
   await expect(main(page)).toContainText("購物車是空的");
   await openPage(page, "/product/1");
@@ -106,7 +112,8 @@ test("quantity floor, explicit removal, guest redirect, receipt and logout", asy
   await follow(page, "我的帳號");
   await expect(main(page)).toContainText(id);
   await expect(main(page)).toContainText("109.95");
-  await button(page, "登出帳號").click();
+  // By keyboard: the checkout toast covers the button for its first seconds.
+  await button(page, "登出帳號").press("Enter");
   await expect(page.getByRole("link", { name: "會員登入" }).first()).toBeVisible();
 });
 
@@ -120,6 +127,8 @@ test("mobile menu, Escape, theme and language", async ({ page }) => {
   await button(page, "選單").click();
   await page.getByRole("dialog").getByRole("button", { name: /^EN/ }).click();
   await expect(page).toHaveURL(/\/en\/?$/);
+  await expect(page.locator("html")).toHaveAttribute("lang", "en-US");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/en$/);
   await page.setViewportSize({ width: 1280, height: 850 });
   const theme = page.getByLabel("Dark mode").first();
   await theme.click();
@@ -153,6 +162,7 @@ test("localized validation and demo product creation", async ({ page }) => {
   await page.getByLabel("商品分類").selectOption({ index: 1 });
   await button(page, "送出建立").click();
   await expect(page.getByText(/Demo Cable 已成功發佈/)).toBeVisible();
+  await expect(page.getByLabel("商品名稱")).toBeFocused();
 });
 
 test("API tabs, keyboard navigation, JSON errors and partial responses", async ({ page }) => {
@@ -177,6 +187,7 @@ test("API tabs, keyboard navigation, JSON errors and partial responses", async (
   await json.fill('{"phone":"02-8888888"}');
   await button(page, "送出更新").click();
   await expect(panel).toContainText("會員 #1 更新成功");
+  await expect(panel.locator("textarea[readonly]").last()).toHaveValue(/"phone": "02-8888888"/);
 });
 
 test("toast stays paused while focus or pointer remains inside", async ({ page }) => {
@@ -203,6 +214,11 @@ test("product query and demo cart CRUD", async ({ page }) => {
   const panel = page.getByRole("tabpanel");
   await button(page, "送出請求").click();
   await expect(panel).toContainText(/共取得 [0-9]+ 項商品/);
+  // Reaching the response by keyboard starts at its first line.
+  const response = panel.getByLabel("回應預覽");
+  await button(page, "送出請求").press("Tab");
+  await expect(response).toBeFocused();
+  expect(await response.evaluate(field => [field.selectionStart, field.scrollTop])).toEqual([0, 0]);
   await page.getByRole("tab").nth(1).click();
   await button(page, "送出請求").click();
   await expect(panel).toContainText(/共取得 [0-9]+ 筆購物車資料/);
@@ -214,4 +230,86 @@ test("product query and demo cart CRUD", async ({ page }) => {
     await button(page, action).click();
     await expect(panel).toContainText("購物車 #1 " + result);
   }
+});
+
+test("a wrong password is reported as such, not as an outage", async ({ page }) => {
+  await openPage(page, "/login");
+  await page.locator("input[autocomplete=current-password]").fill("wrong");
+  await button(page, "登入").click();
+  await expect(main(page)).toContainText("請確認帳號與密碼");
+});
+
+test("typing while the search is written to the URL loses nothing", async ({ page }) => {
+  await openPage(page, "/");
+  const input = page.getByRole("searchbox");
+  // Type the next letter in the same task as the app's own router.replace,
+  // before the resulting route change reaches the filters.
+  await page.evaluate(() => {
+    const replaceState = history.replaceState;
+    history.replaceState = function (...args) {
+      replaceState.apply(this, args);
+      if (!String(args[2]).includes("q=ba") || window.typedLate) return;
+      window.typedLate = true;
+      const field = document.querySelector("input[type=search]");
+      field.value += "g";
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+    };
+  });
+  await input.fill("ba");
+  await expect(page).toHaveURL(/q=bag$/);
+  await expect(input).toHaveValue("bag");
+});
+
+test("carts in two open tabs are kept in step", async ({ page, context }) => {
+  await openPage(page, "/product/1");
+  const other = await context.newPage();
+  await openPage(other, "/cart");
+  await expect(main(other)).toContainText("購物車是空的");
+  await button(page, "加入購物車").click();
+  await expect(main(other)).toContainText("Fjallraven Backpack");
+  await button(other, /^增加/).click();
+  await expect(page.getByRole("link", { name: "購物車 2", exact: true }).first()).toBeVisible();
+
+  // A tab that is behind must not write the older cart back over the newer one.
+  await other.evaluate(() => {
+    window.cartWrites = 0;
+    const setItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (...args) { window.cartWrites++; return setItem.apply(this, args); };
+  });
+  await button(page, "加入購物車").evaluate(async add => {
+    for (let i = 0; i < 6; i++) { add.click(); await Promise.resolve(); }
+  });
+  for (const tab of [page, other]) {
+    await expect(tab.getByRole("link", { name: "購物車 8", exact: true }).first()).toBeVisible();
+  }
+  expect(await other.evaluate(() => window.cartWrites)).toBe(0);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("storefront-cart-v1"))[0].quantity)).toBe(8);
+});
+
+test("malformed product ids and trailing slashes are handled consistently", async ({ request }) => {
+  expect((await request.get("/api/products/1")).status()).toBe(200);
+  for (const id of ["1%20", "-1", "1."]) {
+    expect((await request.get("/api/products/" + id)).status(), id).toBe(400);
+  }
+  expect(await (await request.get("/cart/")).text()).toContain('content="noindex, follow"');
+});
+
+test("a product page says so when the upstream is down", async ({ request }) => {
+  const response = await request.get("/product/500", { headers: { "Accept-Language": "zh-TW" } });
+  expect(response.status()).toBe(503);
+  expect(await response.text()).toContain("重新載入");
+});
+
+test("the home page follows the visitor's language and stays Chinese for crawlers", async () => {
+  // Node's fetch always adds Accept-Language, so use the plain HTTP client.
+  const visit = language => new Promise((resolve, reject) => {
+    get(new URL("/", test.info().project.use.baseURL), { headers: language ? { "Accept-Language": language } : {} }, response => {
+      response.resume();
+      resolve([response.statusCode, response.headers.location]);
+    }).on("error", reject);
+  });
+  expect(await visit()).toEqual([200, undefined]);
+  expect(await visit("zh-TW")).toEqual([200, undefined]);
+  expect(await visit("en-US")).toEqual([302, "/en"]);
+  expect(await visit("fr-FR")).toEqual([302, "/en"]);
 });

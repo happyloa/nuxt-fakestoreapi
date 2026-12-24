@@ -12,6 +12,9 @@ const {
   return true;
 });
 
+// 503 讓搜尋引擎稍後再來；不用 502，Cloudflare 可能會換成它自己的錯誤頁。
+if (import.meta.server && asyncError.value) setResponseStatus(useRequestEvent()!, 503);
+
 const isPageLoading = usePageLoading(status, () => productsStore.catalogLoaded);
 
 const pageError = computed(() => {

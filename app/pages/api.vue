@@ -33,8 +33,8 @@ function moveTab(event: KeyboardEvent) {
   buttons[next]?.focus();
 }
 
-// 預先抓取商品分類，供 ProductsSection 的下拉選單使用
-await useAsyncData("api-categories", async () => {
+// 預先抓取商品分類，供 ProductsSection 的下拉選單使用；切換頁面時不必等它。
+await useLazyAsyncData("api-categories", async () => {
   await productsStore.loadCategories();
   return true;
 });

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { ComponentPublicInstance } from "vue";
 import type { CreateProductPayload } from "#shared/types/fakestore";
 import { createProduct } from "~/services/fakestore/products";
 
@@ -9,10 +10,11 @@ const localePath = useLocalePath();
 const formKey = ref(0);
 const submitting = ref(false);
 const submitFailed = ref(false);
+const productForm = useTemplateRef<ComponentPublicInstance>("productForm");
 
 definePageMeta({ middleware: "auth" });
 
-const { error: categoriesError } = await useAsyncData("product-form-categories", async () => {
+const { error: categoriesError, refresh } = await useLazyAsyncData("product-form-categories", async () => {
   await productsStore.loadCategories();
   return true;
 });
@@ -27,6 +29,9 @@ const handleSubmit = async (payload: CreateProductPayload) => {
     notifications.success(
       t("notifications.productCreated", { title: created.title }),
     );
+    // 表單會重新建立，把焦點帶回第一個欄位，鍵盤使用者才不會回到頁首。
+    await nextTick();
+    productForm.value?.$el.querySelector("input")?.focus();
   } catch {
     submitFailed.value = true;
   } finally {
@@ -51,11 +56,13 @@ usePageSeo(() => ({
     />
 
     <BaseAlert v-if="categoriesError" variant="error">
-      {{ $t("errors.load") }}
+      <p class="mb-3">{{ $t("errors.load") }}</p>
+      <BaseButton variant="outline" size="sm" @click="refresh()">{{ $t("ui.retry") }}</BaseButton>
     </BaseAlert>
 
     <ProductForm
       :key="formKey"
+      ref="productForm"
       :categories="productsStore.categories"
       :loading="submitting"
       @submit="handleSubmit"

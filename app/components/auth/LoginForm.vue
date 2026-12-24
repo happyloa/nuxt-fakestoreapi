@@ -38,6 +38,7 @@ const submit = () => {
     <ValidatedForm class="space-y-4" @submit="submit">
       <BaseInput
         v-model="form.username"
+        type="text"
         autocomplete="username"
         :label="$t('auth.login.username')"
         required

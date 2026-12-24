@@ -12,13 +12,22 @@ const STALE_CACHE_MAX_AGE_MS = 24 * 60 * 60 * 1_000;
 
 /**
  * Shared options for every upstream request. Redirects are not followed (the
- * allow-list only covers the first hop; "manual" also works on Workers), and
- * bodies must be JSON so text or HTML is never relayed. Fake Store answers
- * unknown ids with an empty body, which becomes null.
+ * allow-list only covers the first hop; "manual" also works on Workers). Fake
+ * Store answers unknown ids with an empty body, which becomes null. Other
+ * bodies that are not JSON stay text: ofetch parses before it checks the
+ * status, so throwing here would hide a plain-text 401 or an HTML 503. Text is
+ * never relayed, because every caller requires a JSON object or array.
  */
 export const UPSTREAM_FETCH_OPTIONS = {
   redirect: "manual",
-  parseResponse: (text: string): unknown => (text === "" ? null : JSON.parse(text)),
+  parseResponse: (text: string): unknown => {
+    if (text === "") return null;
+    try {
+      return JSON.parse(text);
+    } catch {
+      return text;
+    }
+  },
 } as const;
 
 type UnknownRecord = Record<string, unknown>;
@@ -58,10 +67,9 @@ export function isRecord(value: unknown): value is UnknownRecord {
 
 /** Upstream base URL without a trailing slash; falls back when the env value is empty. */
 export function getFakeStoreBaseUrl(event: H3Event): string {
-  const configuredBaseUrl = useRuntimeConfig(event).fakeStoreApiBase;
-  return typeof configuredBaseUrl === "string" && configuredBaseUrl.length > 0
-    ? configuredBaseUrl.replace(/\/+$/, "")
-    : DEFAULT_FAKE_STORE_API_URL;
+  let baseUrl = useRuntimeConfig(event).fakeStoreApiBase || DEFAULT_FAKE_STORE_API_URL;
+  while (baseUrl.endsWith("/")) baseUrl = baseUrl.slice(0, -1);
+  return baseUrl;
 }
 
 function getErrorStatus(error: unknown): number | undefined {
@@ -91,7 +99,7 @@ function upstreamUnavailableError() {
   });
 }
 
-function unauthorizedError(message = "Authentication is required") {
+function unauthorizedError(message: string) {
   return createError({ statusCode: 401, statusMessage: message });
 }
 
@@ -234,7 +242,9 @@ async function requestFakeStore(
   } catch (error) {
     const status = getErrorStatus(error);
 
-    if (status === 401 || status === 403) {
+    // Only a rejected login means "not authorized" here. A 401 or 403 on public
+    // data, or a 403 from the upstream's firewall, is an outage for visitors.
+    if (status === 401 && options.unauthorizedMessage) {
       throw unauthorizedError(options.unauthorizedMessage);
     }
 

@@ -28,6 +28,11 @@ export const useCartStore = defineStore("cart", {
       }
       this.items = items;
     },
+    /** Take over the cart another tab just stored. */
+    followOtherTab(value: string | null) {
+      this.items = parseStoredCart(value);
+      if (this.items.length) this.justCheckedOut = false;
+    },
     /** Returns whether the item was added, hit the line or quantity limit, or a checkout is pending. */
     addItem(product: Omit<CartItem, "quantity">): "added" | "limit" | "busy" {
       if (this.loading) return "busy";

@@ -19,8 +19,10 @@ withDefaults(
   },
 );
 
+// 到達上下限時用 aria-disabled 而非原生 disabled，焦點才不會從按鈕上掉落；
+// 數量上下限由 cart store 把關。
 const stepClass =
-  "flex h-10 w-10 items-center justify-center text-base transition-colors hover:bg-slate-900 hover:text-paper disabled:pointer-events-none disabled:opacity-30 dark:hover:bg-paper dark:hover:text-slate-950";
+  "flex h-10 w-10 items-center justify-center text-base transition-colors hover:bg-slate-900 hover:text-paper aria-disabled:pointer-events-none aria-disabled:opacity-30 dark:hover:bg-paper dark:hover:text-slate-950";
 </script>
 
 <template>
@@ -82,7 +84,7 @@ const stepClass =
             <button
               type="button"
               :class="stepClass"
-              :disabled="item.quantity <= 1"
+              :aria-disabled="item.quantity <= 1 || undefined"
               :aria-label="$t('cart.a11y.decreaseQty', { title: item.title })"
               @click="$emit('decrement', item.id)"
             >
@@ -94,7 +96,7 @@ const stepClass =
             <button
               type="button"
               :class="stepClass"
-              :disabled="item.quantity >= MAX_LINE_QUANTITY"
+              :aria-disabled="item.quantity >= MAX_LINE_QUANTITY || undefined"
               :aria-label="$t('cart.a11y.increaseQty', { title: item.title })"
               @click="$emit('increment', item.id)"
             >
