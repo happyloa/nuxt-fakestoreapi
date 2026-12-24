@@ -54,7 +54,9 @@ test('node-pre-gyp can still create and extract a gzipped tarball with the tar o
   }
 });
 
-test('all lockfile copies contain the reviewed patches', () => verifyPatchedDependencies());
+test('all lockfile copies contain the reviewed patches', () => {
+  assert.doesNotThrow(() => verifyPatchedDependencies());
+});
 test('patch verification accepts LF and CRLF but rejects changed or missing source in every copy', () => {
   const directory = mkdtempSync(join(tmpdir(), 'storefront-patch-'));
   const root = pathToFileURL(directory + sep);

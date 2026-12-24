@@ -12,6 +12,7 @@ export default defineConfig({
     locale: "zh-TW",
     viewport: { width: 1280, height: 860 },
     screenshot: "only-on-failure",
+    trace: "retain-on-failure",
   },
   globalSetup: live ? undefined : "./e2e/setup.mjs",
 });
