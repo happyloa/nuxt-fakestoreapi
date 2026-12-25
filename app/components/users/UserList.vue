@@ -50,7 +50,7 @@ const emit = defineEmits<{ "update:search": [value: string]; retry: [] }>();
     </p>
     <ul v-else role="list" class="grid gap-6 sm:grid-cols-2">
       <li v-for="user in users" :key="user.id">
-        <UserCard :user="user" />
+        <UserCard v-reveal :user="user" />
       </li>
     </ul>
   </section>

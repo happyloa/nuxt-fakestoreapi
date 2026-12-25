@@ -53,6 +53,37 @@
   text-transform: uppercase;
 }
 
+/* Static halftone dots; HalftonePlate swaps them for the p5 version. */
+@utility halftone {
+  --dot: rgb(29 32 26 / 0.23) 1.2px, transparent 1.6px;
+  background-image:
+    radial-gradient(circle at 8px 8px, var(--dot)),
+    radial-gradient(circle at 0 24px, var(--dot)),
+    radial-gradient(circle at 16px 24px, var(--dot));
+  background-size: 16px 32px;
+}
+
+/* Masked headline line, see RiseText. The padding keeps descenders unclipped. */
+@utility rise-line {
+  display: block;
+  overflow-y: clip;
+  padding-block: 0.08em 0.2em;
+  margin-block: -0.08em -0.2em;
+  /* Adjacent margins collapse; cancel both paddings between two lines. */
+  & + & {
+    margin-top: -0.28em;
+  }
+  & > span {
+    display: block;
+    animation: rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(115%);
+  }
+}
+
 @layer base {
   :root {
     /* Keep focused elements clear of the 64px sticky header. */
@@ -87,10 +118,18 @@
     scrollbar-width: thin;
     scrollbar-color: var(--color-slate-400) transparent;
   }
+  /* Never leave v-reveal content hidden on paper or without motion. */
+  @media print, (prefers-reduced-motion: reduce) {
+    [data-reveal] {
+      opacity: 1 !important;
+      transform: none !important;
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
     *::after {
+      animation-delay: 0s !important;
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;

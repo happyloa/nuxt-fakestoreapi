@@ -7,9 +7,8 @@ const handleScroll = () => {
 
 // 按鈕捲到頂端後會隱藏，先把焦點移到主要內容，鍵盤使用者才不會落回文件尾端。
 const scrollToTop = () => {
-  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   document.getElementById("main-content")?.focus({ preventScroll: true });
-  window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+  scrollPageTo("top");
 };
 
 useWindowEvent("scroll", handleScroll, { passive: true });

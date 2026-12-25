@@ -45,7 +45,7 @@ usePageSeo(() => ({
           <h1
             class="mt-4 text-[clamp(2.5rem,6vw,4.75rem)] font-extrabold leading-display tracking-heading"
           >
-            {{ $t("account.title") }}
+            <RiseText :text="$t('account.title')" />
           </h1>
           <p class="mt-3 text-base capitalize text-slate-600 dark:text-slate-300">
             {{ fullName }}

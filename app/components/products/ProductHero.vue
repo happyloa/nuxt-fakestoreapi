@@ -1,7 +1,6 @@
 <script setup lang="ts">
 // 由 Vite 輸出帶雜湊的 /_nuxt/ 檔名，可套用長期快取。
 import featuredImage from "~/assets/images/featured-backpack.webp";
-import { NuxtLink } from "#components";
 
 defineProps<{ loading: boolean }>();
 
@@ -12,14 +11,23 @@ const featured = computed(() =>
   store.products.find((product) => product.id === 1),
 );
 
+// 底板內的商品照隨捲動慢慢下移，與網點底板產生前後層次。
+const plate = useTemplateRef<HTMLElement>("plate");
+useGsap(plate, ({ gsap }, root) => {
+  gsap.to(".hero-photo", {
+    yPercent: 9,
+    ease: "none",
+    // clamp：首屏就看得到的元素從 0 開始，載入動畫時不會跳動。
+    scrollTrigger: { trigger: root, start: "clamp(top bottom)", end: "bottom top", scrub: true },
+  });
+});
+
 // 捲到商品目錄並把焦點移到標題，鍵盤與螢幕閱讀器使用者會從目錄繼續。
 // 不在網址加 #catalog：同頁 hash 會讓之後每次篩選同步網址時都被捲回目錄。
 const scrollToCatalog = () => {
-  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   document.getElementById("catalog-heading")?.focus({ preventScroll: true });
-  document
-    .getElementById("catalog")
-    ?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
+  const catalog = document.getElementById("catalog");
+  if (catalog) scrollPageTo(catalog);
 };
 </script>
 <template>
@@ -38,9 +46,9 @@ const scrollToCatalog = () => {
     </div>
     <h1
       id="hero-title"
-      class="mt-8 whitespace-pre-line text-[clamp(3rem,9.2vw,8.5rem)] font-extrabold leading-display tracking-display sm:mt-10"
+      class="mt-8 text-[clamp(3rem,9.2vw,8.5rem)] font-extrabold leading-display tracking-display sm:mt-10"
     >
-      {{ $t("products.hero.title") }}
+      <RiseText :text="$t('products.hero.title')" />
     </h1>
     <div class="mt-10 grid gap-12 lg:mt-14 lg:grid-cols-12 lg:gap-10">
       <div class="flex min-w-0 flex-col gap-10 lg:col-span-4">
@@ -97,22 +105,28 @@ const scrollToCatalog = () => {
           </p>
         </nav>
       </div>
-      <figure class="min-w-0 lg:col-span-8">
-        <component
-          :is="featured ? NuxtLink : 'div'"
-          :to="featured ? localePath('/product/' + featured.id) : undefined"
-          class="group flex aspect-16/11 items-center justify-center overflow-hidden bg-plate sm:aspect-16/10"
-        >
-          <img
-            :src="featuredImage"
-            :alt="featured?.title ?? $t('products.hero.illustrationAlt')"
-            :lang="featured ? 'en' : undefined"
-            width="418"
-            height="597"
-            fetchpriority="high"
-            class="h-[82%] w-auto max-w-[70%] object-contain transition-transform duration-500 group-hover:scale-[1.03]"
+      <figure ref="plate" class="min-w-0 lg:col-span-8">
+        <!-- 底板固定不變，商品載入後才疊上連結；動畫才不會因元素被換掉而失效。 -->
+        <div class="group relative flex aspect-16/11 overflow-hidden bg-plate sm:aspect-16/10">
+          <HalftonePlate />
+          <span class="hero-photo relative flex size-full items-center justify-center">
+            <img
+              :src="featuredImage"
+              :alt="featured ? '' : $t('products.hero.illustrationAlt')"
+              width="418"
+              height="597"
+              fetchpriority="high"
+              class="h-[82%] w-auto max-w-[70%] object-contain transition-transform duration-500 group-hover:scale-[1.03]"
+            />
+          </span>
+          <NuxtLink
+            v-if="featured"
+            :to="localePath('/product/' + featured.id)"
+            :aria-label="featured.title"
+            lang="en"
+            class="absolute inset-0 focus-visible:-outline-offset-4"
           />
-        </component>
+        </div>
         <figcaption
           v-if="featured"
           class="flex items-baseline gap-4 border-b border-rule py-3 text-sm dark:border-rule-dark"

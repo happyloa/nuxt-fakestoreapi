@@ -40,6 +40,14 @@ Windows 若升級後 `npm --version` 沒變，改用：`npm.cmd install --global
 
 Cloudflare Pages 從 `main` 自動部署：build command `npm run build:cloudflare`、output `dist`。production／preview 都要開啟 `nodejs_compat` 並設定 `NUXT_SESSION_PASSWORD`；未設定時登入只在單一執行個體有效。
 
+## 動畫
+
+- GSAP 與 Lenis 集中在 `app/motion/engine.ts`，頁面可互動後才下載；p5 只在 `app/motion/halftone.ts`，只有首頁、只有桌機會載入。不要在其他檔案直接 import 這三個套件，否則會被打包進主程式。
+- 元件用 `v-reveal`（捲到時進場）、`useGsap()`（元件內動畫，卸載時自動還原）、`scrollPageTo()`（平滑捲動）；大標題的 `RiseText` 是純 CSS。
+- 系統設為「減少動態」時，三個套件都不會下載，內容直接顯示。
+- p5 會在載入時向外部 CDN 抓翻譯檔，`config/p5-offline.ts` 在建置時移除；p5 改版若對不上，建置會直接失敗並提示。
+- 三個套件的授權聲明放在 `public/licenses/`；p5 是 LGPL-2.1，更新版本時一併確認。
+
 ## 限制
 
 - 結帳只在本站回傳收據，不會建立真實訂單。

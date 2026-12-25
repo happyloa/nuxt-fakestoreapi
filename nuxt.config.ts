@@ -1,4 +1,5 @@
 import tailwindcss from "@tailwindcss/vite";
+import { p5Offline } from "./config/p5-offline";
 
 export default defineNuxtConfig({
   compatibilityDate: "2026-08-01",
@@ -32,6 +33,20 @@ export default defineNuxtConfig({
           tagPriority: "critical",
         },
       ],
+    },
+  },
+
+  hooks: {
+    // Nuxt prefetches every dynamic import. The animation libraries are for
+    // some visitors only (not on phones or with reduced motion), so let the
+    // code that needs them start the download.
+    "build:manifest": (manifest) => {
+      for (const [file, chunk] of Object.entries(manifest)) {
+        if (!file.startsWith("motion/")) continue;
+        for (const part of [chunk, ...(chunk.css ?? []).map((css) => manifest[css])]) {
+          if (part) part.prefetch = part.preload = false;
+        }
+      }
     },
   },
 
@@ -90,7 +105,9 @@ export default defineNuxtConfig({
   },
 
   vite: {
-    plugins: [tailwindcss()],
+    plugins: [tailwindcss(), p5Offline()],
+    // The dev server bundles dependencies separately, with its own plugins.
+    optimizeDeps: { rolldownOptions: { plugins: [p5Offline()] } },
   },
 
   css: ["~/assets/css/tailwind.css"],

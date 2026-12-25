@@ -39,9 +39,13 @@ withDefaults(
       :has-active-filters="hasActiveFilters"
       @reset="emit('reset')"
     />
-    <!-- 無間距格線：外框畫上與左邊線，每格補右與下邊線。 -->
-    <ul
+    <!-- 無間距格線：外框畫上與左邊線，每格補右與下邊線。
+         排序或篩選時留下的卡片滑到新位置；移除的卡片立即隱藏，不佔格子。 -->
+    <TransitionGroup
       v-else
+      tag="ul"
+      move-class="transition-transform duration-500 ease-out"
+      leave-active-class="hidden"
       role="list"
       class="grid grid-cols-2 border-l border-rule md:grid-cols-3 lg:grid-cols-4 dark:border-rule-dark"
     >
@@ -50,8 +54,8 @@ withDefaults(
         :key="product.id"
         class="border-b border-r border-rule dark:border-rule-dark"
       >
-        <ProductCard :product="product" @add-to-cart="emit('add-to-cart', $event)" />
+        <ProductCard v-reveal :product="product" @add-to-cart="emit('add-to-cart', $event)" />
       </li>
-    </ul>
+    </TransitionGroup>
   </div>
 </template>

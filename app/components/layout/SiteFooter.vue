@@ -1,6 +1,23 @@
 <script setup lang="ts">
 const localePath = useLocalePath();
 const year = useState("footerYear", () => new Date().getFullYear());
+// 頁尾字標每次捲到時逐字升起。版面會隨內容改變高度，所以用
+// IntersectionObserver 判斷，不依賴預先算好的捲動位置。
+const wordmark = useTemplateRef<HTMLElement>("wordmark");
+useGsap(wordmark, ({ gsap }, root) => {
+  const letters = gsap.fromTo(
+    "span",
+    { yPercent: 110 },
+    { yPercent: 0, duration: 0.9, ease: "power4.out", stagger: 0.035, paused: true },
+  );
+  letters.progress(1);
+  const observer = new IntersectionObserver(([entry]) => {
+    if (!entry?.isIntersecting) letters.pause(0);
+    else if (letters.progress() === 0) letters.play();
+  });
+  observer.observe(root);
+  return () => observer.disconnect();
+});
 const linkClass =
   "text-slate-600 hover:text-slate-900 hover:underline underline-offset-4 dark:text-slate-400 dark:hover:text-paper";
 </script>
@@ -72,10 +89,11 @@ const linkClass =
       </div>
       <!-- 字標寬度約為字級的 6.3 倍，以容器寬度換算字級讓它剛好撐滿版心。 -->
       <p
-        class="mt-16 select-none whitespace-nowrap text-[calc(100cqw/6.4)] font-extrabold leading-[0.8] tracking-[-0.06em] text-slate-900 dark:text-paper"
+        ref="wordmark"
+        class="mt-14 select-none overflow-y-clip print:*:transform-none! pt-[0.05em] whitespace-pre text-[calc(100cqw/6.4)] font-extrabold leading-[0.8] tracking-[-0.06em] text-slate-900 dark:text-paper"
         aria-hidden="true"
       >
-        Storefront Lab
+        <span v-for="(letter, index) in 'Storefront Lab'" :key="index" class="inline-block">{{ letter }}</span>
       </p>
       <div
         class="meta mt-6 flex flex-col gap-1 border-t border-rule py-5 text-slate-500 sm:flex-row sm:justify-between dark:border-rule-dark dark:text-slate-400"

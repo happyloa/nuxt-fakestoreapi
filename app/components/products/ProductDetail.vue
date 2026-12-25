@@ -39,7 +39,7 @@ const categoryLabel = useCategoryLabel();
         lang="en"
         class="mt-6 text-[clamp(2rem,3.6vw,3.25rem)] font-extrabold leading-[1.02] tracking-heading"
       >
-        {{ product.title }}
+        <RiseText :text="product.title" />
       </h1>
       <p class="mt-6 text-3xl font-bold tabular-nums tracking-[-0.02em]">
         {{ $n(product.price, "currency") }}

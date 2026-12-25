@@ -27,7 +27,8 @@ withDefaults(
       "
       class="font-extrabold text-slate-900 dark:text-paper"
     >
-      {{ title }}
+      <RiseText v-if="level === 1" :text="title" />
+      <template v-else>{{ title }}</template>
     </component>
     <p
       v-if="description"

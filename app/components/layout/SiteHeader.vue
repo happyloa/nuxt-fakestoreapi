@@ -16,6 +16,16 @@ const accountLink = computed(() => ({
   to: localePath(auth.isAuthenticated ? "/account" : "/login"),
   name: auth.isAuthenticated ? t("navigation.account") : t("navigation.login"),
 }));
+// 加入商品時數量徽章彈一下；從瀏覽器還原購物車時不動。
+const badge = useTemplateRef<HTMLElement>("badge");
+watch(() => cart.count, (count, previous) => {
+  if (!cart.restored || count <= previous || !badge.value) return;
+  motionEngine()?.gsap.fromTo(
+    badge.value,
+    { scale: 1.45 },
+    { scale: 1, duration: 0.6, ease: "back.out(3)", overwrite: true, clearProps: "transform" },
+  );
+}, { flush: "post" });
 const closeMenu = () => menu.value?.close();
 const openMenu = () => {
   menu.value?.showModal();
@@ -69,6 +79,7 @@ useHead(() => ({
         >
           {{ t("navigation.cart") }}
           <span
+            ref="badge"
             class="min-w-6 bg-slate-900 px-1.5 py-0.5 text-center font-mono text-[11px] leading-4 text-paper tabular-nums dark:bg-paper dark:text-slate-950"
             :class="{ 'bg-brand! dark:bg-brand-light!': cart.count > 0 }"
             >{{ cart.count }}</span
@@ -88,6 +99,7 @@ useHead(() => ({
     <dialog
       ref="menu"
       id="site-navigation-mobile"
+      data-lenis-prevent
       :aria-label="t('navigation.menu')"
       class="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none border-0 bg-paper p-0 text-slate-900 backdrop:bg-transparent dark:bg-slate-950 dark:text-paper"
       @close="isMenuOpen = false"

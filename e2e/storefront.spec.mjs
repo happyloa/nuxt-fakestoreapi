@@ -16,6 +16,7 @@ async function login(page, target = "/account") {
   // The login URL also ends with the target (?redirect=...), so compare the path.
   await expect(page).toHaveURL(url => url.pathname === target);
 }
+const motionReady = page => expect(page.locator("html")).toHaveClass(/lenis/);
 test.beforeEach(async ({ page }) => {
   page.setDefaultTimeout(12_000);
   if (!process.env.E2E_LIVE) {
@@ -26,7 +27,7 @@ test.beforeEach(async ({ page }) => {
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   page.on("console", message => {
-    if (/hydration.*mismatch/i.test(message.text())) errors.push(message.text());
+    if (/hydration.*mismatch|Content Security Policy/i.test(message.text())) errors.push(message.text());
   });
   page.runtimeErrors = errors;
 });
@@ -120,8 +121,15 @@ test("quantity floor, explicit removal, guest redirect, receipt and logout", asy
 test("mobile menu, Escape, theme and language", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await openPage(page, "/");
+  await motionReady(page);
+  await page.waitForLoadState("networkidle");
+  await expect(page.locator("canvas")).toHaveCount(0);
   await button(page, "選單").click();
   await expect(page.locator("body")).toHaveCSS("overflow-y", "hidden");
+  await page.mouse.move(200, 400);
+  await page.mouse.wheel(0, 600);
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => scrollY)).toBe(0);
   await page.keyboard.press("Escape");
   await expect(page.locator("body")).not.toHaveCSS("overflow-y", "hidden");
   await button(page, "選單").click();
@@ -284,6 +292,88 @@ test("carts in two open tabs are kept in step", async ({ page, context }) => {
   }
   expect(await other.evaluate(() => window.cartWrites)).toBe(0);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem("storefront-cart-v1"))[0].quantity)).toBe(8);
+});
+
+test("content reveals on scroll and scrolling survives filters and navigation", async ({ page }) => {
+  // Short enough that the only product card starts below the fold.
+  await page.setViewportSize({ width: 1280, height: 600 });
+  await openPage(page, "/");
+  await motionReady(page);
+  const card = page.locator("#catalog article").first();
+  await expect(card).toHaveCSS("opacity", "0");
+  await expect(page.locator("canvas")).toHaveCount(1);
+  await expect(page.locator(".halftone")).toHaveCount(0);
+
+  // A category link filters the catalogue and still scrolls down to it.
+  await page.getByRole("link", { name: /男裝/ }).first().click();
+  await expect(page).toHaveURL(/category=/);
+  await expect(page.locator("#catalog")).toBeInViewport();
+  await expect.poll(() => page.locator("#catalog").evaluate(el => Math.round(el.getBoundingClientRect().top))).toBe(80);
+  await expect(card).toHaveCSS("opacity", "1");
+  await expect(card).not.toHaveAttribute("data-reveal");
+
+  // Wheel inertia must not carry over to the next page.
+  await page.mouse.move(600, 300);
+  await page.mouse.wheel(0, 900);
+  await follow(page, "會員登入");
+  await expect(page).toHaveURL(/login$/);
+  await page.waitForTimeout(600);
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+  await expect(page.locator("canvas")).toHaveCount(0);
+});
+
+test("keys take over from wheel inertia, and removed sketches are freed", async ({ page, context }) => {
+  await openPage(page, "/");
+  await motionReady(page);
+  await page.mouse.move(600, 400);
+  await page.mouse.wheel(0, 200);
+  await page.keyboard.press("End");
+  const bottom = () => page.evaluate(() => Math.round(document.documentElement.scrollHeight - innerHeight - scrollY));
+  await expect.poll(bottom).toBeLessThan(2);
+  await page.waitForTimeout(300);
+  expect(await bottom()).toBeLessThan(2);
+
+  for (let visit = 0; visit < 3; visit++) {
+    await expect(page.locator("canvas")).toHaveCount(1);
+    await follow(page, "會員登入");
+    await expect(page.locator("canvas")).toHaveCount(0);
+    await follow(page, "選購商品");
+  }
+  await follow(page, "會員登入");
+  await expect(page.locator("canvas")).toHaveCount(0);
+  const devtools = await context.newCDPSession(page);
+  const liveCanvases = async () => {
+    await devtools.send("HeapProfiler.collectGarbage");
+    const { result } = await devtools.send("Runtime.evaluate", { expression: "HTMLCanvasElement.prototype" });
+    const { objects } = await devtools.send("Runtime.queryObjects", { prototypeObjectId: result.objectId });
+    const { result: length } = await devtools.send("Runtime.callFunctionOn", {
+      objectId: objects.objectId, functionDeclaration: "function () { return this.length; }",
+    });
+    await devtools.send("Runtime.releaseObject", { objectId: objects.objectId });
+    return length.value;
+  };
+  await expect.poll(liveCanvases).toBeLessThan(2);
+});
+
+test("visitors who prefer reduced motion get no animation code", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 1280, height: 600 });
+  const styles = [];
+  let bytes = 0;
+  page.on("response", async response => {
+    if (response.url().endsWith(".css")) styles.push(response.url());
+    if (response.url().endsWith(".js")) bytes = Math.max(bytes, (await response.body()).length);
+  });
+  await openPage(page, "/");
+  await page.waitForLoadState("networkidle");
+  await expect(page.locator("#catalog article").first()).toHaveCSS("opacity", "1");
+  await expect(page.locator("canvas")).toHaveCount(0);
+  await expect(page.locator("html")).not.toHaveClass(/lenis/);
+  // p5 is the largest chunk by far; the entry comes second.
+  expect(bytes).toBeLessThan(400_000);
+  expect(styles.filter(url => url.includes("engine"))).toEqual([]);
+  await page.getByRole("link", { name: "瀏覽全部商品" }).click();
+  await expect(page.locator("#catalog")).toBeInViewport();
 });
 
 test("malformed product ids and trailing slashes are handled consistently", async ({ request }) => {
