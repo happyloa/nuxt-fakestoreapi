@@ -17,6 +17,13 @@ async function login(page, target = "/account") {
   // The login URL also ends with the target (?redirect=...), so compare the path.
   await expect(page).toHaveURL((url) => url.pathname === target);
 }
+// Holds page changes open, as a slow download would, until window.arrived().
+const holdNextPage = (page) =>
+  page.evaluate(() => {
+    const { $router } = document.querySelector("#__nuxt").__vue_app__.config.globalProperties;
+    const stop = $router.beforeResolve(() => new Promise((resolve) => (window.arrive = resolve)));
+    window.arrived = () => (stop(), window.arrive());
+  });
 const motionReady = (page) => expect(page.locator("html")).toHaveClass(/lenis/);
 test.beforeEach(async ({ page }) => {
   page.setDefaultTimeout(12_000);
@@ -445,12 +452,7 @@ test("a sign-out elsewhere during a page change applies to the page being opened
   ]) {
     await openPage(moving, from);
     await moving.waitForLoadState("networkidle");
-    // Hold the page change open, as a slow download would.
-    await moving.evaluate(() => {
-      const { $router } = document.querySelector("#__nuxt").__vue_app__.config.globalProperties;
-      const stop = $router.beforeResolve(() => new Promise((resolve) => (window.arrive = resolve)));
-      window.arrived = () => (stop(), window.arrive());
-    });
+    await holdNextPage(moving);
     await follow(moving, link);
     await moving.waitForFunction(() => window.arrive);
     const checked = moving.waitForResponse("**/api/auth/me");
@@ -539,6 +541,25 @@ test("signing out twice, or moving on meanwhile, does not trap or pull back the 
   answers[2]();
   await expect(page.locator("body > [role=status]")).toContainText("登出");
   await page.waitForTimeout(300);
+  await expect(page).toHaveURL(/\/api$/);
+});
+
+test("a sign-out answer during a page change does not cancel that change", async ({ page }) => {
+  await login(page);
+  await openPage(page, "/account");
+  await page.waitForLoadState("networkidle");
+  const answer = Promise.withResolvers();
+  await page.route("**/api/auth/session", async (route) => {
+    await answer.promise;
+    await route.continue();
+  });
+  await holdNextPage(page);
+  await button(page, "登出帳號").press("Enter");
+  await follow(page, "API 操作台");
+  await page.waitForFunction(() => window.arrive);
+  answer.resolve();
+  await expect(page.locator("body > [role=status]")).toContainText("登出");
+  await page.evaluate(() => window.arrived());
   await expect(page).toHaveURL(/\/api$/);
 });
 

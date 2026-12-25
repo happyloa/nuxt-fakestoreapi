@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { latest } from "~/middleware/latest.global";
+
 const authStore = useAuthStore();
 const cartStore = useCartStore();
 const notifications = useNotificationsStore();
@@ -17,8 +19,9 @@ const handleLogout = async () => {
     return;
   }
   notifications.info(t("notifications.loggedOut"));
-  // 登出途中已經移到公開頁面的人，不要拉走。
-  if (router.currentRoute.value.meta.middleware === "auth") navigateTo(localePath("/"));
+  // 登出途中已經改去公開頁面的人，不要拉走。
+  if ((latest.to ?? router.currentRoute.value).meta.middleware === "auth")
+    navigateTo(localePath("/"));
 };
 
 // 取得使用者全名
