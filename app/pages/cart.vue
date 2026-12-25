@@ -13,7 +13,7 @@ const receipt = computed(() => {
   const saved = cartStore.receipt;
   return cartStore.justCheckedOut && saved && saved.userId === authStore.user?.id ? saved : null;
 });
-const focusItems = () => nextTick(() => itemsHeading.value?.focus());
+const focusItems = () => nextTick(() => (itemsHeading.value ?? receiptHeading.value)?.focus());
 
 const handleRemove = (id: number) => {
   cartStore.removeItem(id);
@@ -89,8 +89,9 @@ usePageSeo(() => ({
       <CheckoutReceipt :receipt="receipt" />
       <p class="text-xs text-slate-500 dark:text-slate-400">{{ $t("cart.demoNotice") }}</p>
     </BaseCard>
+    <!-- 結帳期間從其他分頁加入的商品，會和收據一起顯示。 -->
     <div
-      v-else
+      v-if="!receipt || cartStore.items.length"
       class="grid gap-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-start lg:gap-16"
     >
       <section aria-labelledby="cart-items-heading">

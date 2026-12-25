@@ -208,6 +208,38 @@ test("changes from another tab replace the cart and end the completed banner onl
   assert.deepEqual(cart.items, []);
 });
 
+test("checkout removes only what was ordered when another tab changes the cart meanwhile", async (t) => {
+  const request = deferred();
+  const { cart } = createStores(t, () => request.promise);
+  for (const id of [1, 1, 2, 3, 3]) cart.addItem(product(id));
+  const pending = cart.checkout();
+  // Product 1 gains one, product 2 is removed, product 3 is reduced, product 4 is new.
+  cart.followOtherTab(
+    JSON.stringify([
+      { ...product(1), quantity: 3 },
+      { ...product(3), quantity: 1 },
+      { ...product(4), quantity: 2 },
+    ]),
+  );
+  request.resolve({ id: "demo_meanwhile" });
+  await pending;
+  assert.deepEqual(
+    cart.items.map(({ id, quantity }) => [id, quantity]),
+    [
+      [1, 1],
+      [4, 2],
+    ],
+  );
+  assert.deepEqual(
+    cart.receipt.items.map(({ id, quantity }) => [id, quantity]),
+    [
+      [1, 2],
+      [2, 1],
+      [3, 2],
+    ],
+  );
+});
+
 test("clearing the cart keeps the last order, and the completed banner ends when shopping resumes", async (t) => {
   const { cart } = createStores(t, async () => ({ id: "demo_banner" }));
   cart.addItem(product(1));

@@ -90,7 +90,11 @@ export const useCartStore = defineStore("cart", {
         if (generation !== this.checkoutGeneration) return null;
         this.receipt = { id: order.id, userId: order.userId, items: snapshot, total };
         this.justCheckedOut = true;
-        this.items = [];
+        // Another tab may have changed the cart meanwhile: take out only what was ordered.
+        const ordered = new Map(snapshot.map((item) => [item.id, item.quantity]));
+        this.items = this.items
+          .map((item) => ({ ...item, quantity: item.quantity - (ordered.get(item.id) ?? 0) }))
+          .filter((item) => item.quantity > 0);
         return order;
       } catch (error) {
         if (generation !== this.checkoutGeneration) return null;

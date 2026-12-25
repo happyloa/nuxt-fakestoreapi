@@ -30,7 +30,7 @@ export default defineNuxtPlugin((nuxtApp) => {
     // just received: a tab that is behind would undo the newer cart, and tabs
     // could keep overwriting each other.
     window.addEventListener("storage", (event) => {
-      if (event.key !== key || cart.loading) return;
+      if (event.key !== key) return;
       following = true;
       try {
         cart.followOtherTab(event.newValue);
