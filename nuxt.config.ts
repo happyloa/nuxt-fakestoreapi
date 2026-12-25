@@ -82,7 +82,7 @@ export default defineNuxtConfig({
       inline: ["pinia"],
     },
     storage: {
-      // Bound every Nitro cache (API handlers and i18n messages). The default
+      // Bound Nitro's cache of i18n messages. The default
       // in-memory driver never evicts, so unique request keys would grow it
       // without limit.
       cache: { driver: "lru-cache", max: 500 },
@@ -112,7 +112,6 @@ export default defineNuxtConfig({
 
   css: ["~/assets/css/tailwind.css"],
 
-  // /api/catalog and /api/products/:id are cached in their handlers.
   // These headers are the single source: Nitro also writes them to
   // dist/_headers for static assets on Cloudflare Pages.
   routeRules: {

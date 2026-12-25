@@ -27,8 +27,8 @@ const runQuery = () =>
       getCarts({
         limit: queryForm.limit || undefined,
         sort: queryForm.sort,
-        startDate: queryForm.startDate || undefined,
-        endDate: queryForm.endDate || undefined,
+        startdate: queryForm.startDate || undefined,
+        enddate: queryForm.endDate || undefined,
       }),
     { success: (carts) => t("api.carts.querySuccess", { count: carts.length }) },
   );

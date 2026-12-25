@@ -15,8 +15,8 @@ export const queryProducts = (options: {
   return fakestoreClient<Product[]>(query ? `${url}?${query}` : url);
 };
 
-/** 透過本站有快取的 BFF 取得單一商品（已整理過的資料） */
-export const getProductById = (id: number) => $fetch<Product>(`/api/products/${id}`);
+/** 透過本站有快取的 BFF 取得單一商品（已整理過的資料）；伺服器端已會重試 */
+export const getProductById = (id: number) => $fetch<Product>(`/api/products/${id}`, { retry: 0 });
 
 export const getProductCategories = () => fakestoreClient<string[]>("/products/categories");
 

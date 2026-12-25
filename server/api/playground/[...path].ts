@@ -26,7 +26,7 @@ export default defineEventHandler(async (event): Promise<unknown> => {
       typeof value === "string" &&
       ((key === "limit" && /^[1-9]\d?$/.test(value)) ||
         (key === "sort" && ["asc", "desc"].includes(value)) ||
-        (["startDate", "endDate"].includes(key) && /^\d{4}-\d{2}-\d{2}$/.test(value)));
+        (["startdate", "enddate"].includes(key) && /^\d{4}-\d{2}-\d{2}$/.test(value)));
     if (!valid) throw createError({ statusCode: 400, statusMessage: "Invalid query" });
   }
   let body: Record<string, unknown> | undefined;

@@ -1,13 +1,13 @@
 import type { Cart, CreateCartPayload, UpdateCartPayload } from "#shared/types/fakestore";
 import { createQueryString, fakestoreClient, type UpdateMethod } from "./client";
 
-/** 查詢購物車，可限制筆數、排序與日期範圍 */
+/** 查詢購物車，可限制筆數、排序與日期範圍；上游只認得全小寫的 startdate、enddate */
 export const getCarts = (
   options: {
     limit?: number;
     sort?: "asc" | "desc";
-    startDate?: string;
-    endDate?: string;
+    startdate?: string;
+    enddate?: string;
   } = {},
 ) => {
   const query = createQueryString(options);

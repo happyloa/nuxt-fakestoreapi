@@ -287,6 +287,19 @@ test("the playground relays only JSON objects or arrays and never follows redire
   assert.equal((await request("/api/playground/products/category/html")).status, 502);
 });
 
+test("the playground passes on the date range under the names the upstream knows", async () => {
+  upstreamCalls.length = 0;
+  await request("/api/playground/carts?startdate=2020-01-01&enddate=2020-02-02");
+  assert.deepEqual(
+    { ...upstreamCalls[0].options.query },
+    {
+      startdate: "2020-01-01",
+      enddate: "2020-02-02",
+    },
+  );
+  assert.equal((await request("/api/playground/carts?startDate=2020-01-01")).status, 400);
+});
+
 test("upstream text stays text so its status survives; an empty body means not found", async () => {
   const parse = UPSTREAM_FETCH_OPTIONS.parseResponse;
   assert.equal(parse(""), null);

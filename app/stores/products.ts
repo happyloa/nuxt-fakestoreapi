@@ -4,6 +4,8 @@ import type { CatalogPayload } from "#shared/types/storefront";
 import { isFresh, sharedRequest } from "~/utils/page-cache";
 
 const request = sharedRequest<CatalogPayload>();
+// The server route already retries the upstream; retrying here would double the wait.
+const fetchCatalog = () => $fetch<CatalogPayload>("/api/catalog", { retry: 0 });
 
 /**
  * 商店頁使用的商品目錄（來自有快取的 /api/catalog）。
@@ -41,7 +43,7 @@ export const useProductsStore = defineStore("products", {
     /** 載入完整目錄；已有資料時沿用，切換頁面不會重複下載。 */
     async loadCatalog() {
       if (isFresh(this.catalogAt)) return;
-      const catalog = await request(this, () => $fetch<CatalogPayload>("/api/catalog"));
+      const catalog = await request(this, fetchCatalog);
       this.products = catalog.products;
       this.categories = catalog.categories;
       this.catalogAt = this.categoriesAt = Date.now();
@@ -57,9 +59,7 @@ export const useProductsStore = defineStore("products", {
     /** 只需要分類時使用，避免頁面 payload 夾帶整份商品。 */
     async loadCategories() {
       if (isFresh(this.categoriesAt)) return;
-      this.categories = (
-        await request(this, () => $fetch<CatalogPayload>("/api/catalog"))
-      ).categories;
+      this.categories = (await request(this, fetchCatalog)).categories;
       this.categoriesAt = Date.now();
     },
   },
