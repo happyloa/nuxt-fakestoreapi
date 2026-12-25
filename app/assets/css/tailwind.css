@@ -1,25 +1,17 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @font-face {
   font-family: Manrope;
   src: url("../fonts/manrope-latin.woff2") format("woff2");
   font-weight: 200 800;
-  font-style: normal;
   font-display: swap;
 }
 
-/*
- * Catalogue look: warm paper, ink type, one rust accent, hairline rules and
- * square corners. Product photos sit on "plate" wells and are multiplied onto
- * them so their white studio backgrounds read as printed paper.
- */
 @theme {
-  --font-sans:
-    Manrope, "PingFang TC", "Microsoft JhengHei", ui-sans-serif, system-ui,
-    sans-serif;
-  --font-mono:
-    ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Consolas,
-    monospace;
+  --font-sans: Manrope, "PingFang TC", "Microsoft JhengHei", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Consolas, monospace;
   --color-brand: #c74116;
   --color-brand-dark: #a53512;
   --color-brand-light: #ff9a72;
@@ -37,103 +29,59 @@
   --color-slate-950: #141710;
   --color-rule: rgb(29 32 26 / 0.14);
   --color-rule-dark: rgb(246 244 239 / 0.14);
-  /* Tight display type for Latin; relaxed for Chinese below. */
   --tracking-display: -0.055em;
   --tracking-heading: -0.04em;
   --leading-display: 0.92;
+  --animate-rise: rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  @keyframes rise {
+    from {
+      transform: translateY(115%);
+    }
+  }
 }
-@custom-variant dark (&:where(.dark, .dark *));
 
-/* Small uppercase catalogue labels (numbers, categories, metadata). */
+/* Small uppercase labels: numbers, categories, metadata. */
 @utility meta {
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  line-height: 1rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  @apply font-mono text-[0.6875rem] leading-4 tracking-[0.08em] uppercase;
 }
 
-/* Static halftone dots; HalftonePlate swaps them for the p5 version. */
+/* Static dots, replaced by p5 in HalftonePlate. */
 @utility halftone {
-  --dot: rgb(29 32 26 / 0.23) 1.2px, transparent 1.6px;
-  background-image:
-    radial-gradient(circle at 8px 8px, var(--dot)),
-    radial-gradient(circle at 0 24px, var(--dot)),
-    radial-gradient(circle at 16px 24px, var(--dot));
-  background-size: 16px 32px;
-}
-
-/* Masked headline line, see RiseText. The padding keeps descenders unclipped. */
-@utility rise-line {
-  display: block;
-  overflow-y: clip;
-  padding-block: 0.08em 0.2em;
-  margin-block: -0.08em -0.2em;
-  /* Adjacent margins collapse; cancel both paddings between two lines. */
-  & + & {
-    margin-top: -0.28em;
-  }
-  & > span {
-    display: block;
-    animation: rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) backwards;
-  }
-}
-@keyframes rise {
-  from {
-    transform: translateY(115%);
-  }
+  --dots: radial-gradient(circle at 8px 8px, rgb(29 32 26 / 0.23) 1.2px, transparent 1.6px);
+  background: var(--dots) 0 0 / 16px 32px, var(--dots) 8px 16px / 16px 32px;
 }
 
 @layer base {
   :root {
-    /* Keep focused elements clear of the 64px sticky header. */
-    @apply scheme-light scroll-pt-20;
+    /* scroll-pt clears the sticky header. */
+    @apply scheme-light scroll-pt-20 dark:scheme-dark;
   }
-  /* CJK glyphs fill the em box, so tight tracking or leading makes them collide. */
-  html:lang(zh-TW) {
+  /* CJK glyphs fill the em box and collide when set as tight as Latin. */
+  :root:lang(zh-TW) {
     --tracking-display: -0.01em;
     --tracking-heading: -0.005em;
     --leading-display: 1.12;
   }
-  .dark {
-    @apply scheme-dark;
-  }
   body {
-    @apply bg-paper font-sans text-slate-900 antialiased;
-  }
-  .dark body {
-    @apply bg-slate-950 text-paper;
+    @apply bg-paper font-sans text-slate-900 antialiased dark:bg-slate-950 dark:text-paper;
   }
   button:not(:disabled),
   select {
     @apply cursor-pointer;
   }
   :focus-visible {
-    @apply outline-2 outline-solid outline-offset-3 outline-brand;
+    @apply outline-2 outline-offset-3 outline-brand;
   }
   ::selection {
     @apply bg-brand text-white;
   }
-  * {
-    scrollbar-width: thin;
-    scrollbar-color: var(--color-slate-400) transparent;
+  *,
+  ::before,
+  ::after {
+    @apply scrollbar-thin scrollbar-thumb-slate-400 scrollbar-track-transparent motion-reduce:animate-none! motion-reduce:duration-0!;
   }
   /* Never leave v-reveal content hidden on paper or without motion. */
-  @media print, (prefers-reduced-motion: reduce) {
-    [data-reveal] {
-      opacity: 1 !important;
-      transform: none !important;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-      animation-delay: 0s !important;
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-      scroll-behavior: auto !important;
-    }
+  [data-reveal] {
+    @apply motion-reduce:transform-none! motion-reduce:opacity-100! print:transform-none! print:opacity-100!;
   }
 }
