@@ -1,9 +1,10 @@
 @import "tailwindcss";
 
 /* Screen only: dark mode would print pale text on white paper. */
+@custom-variant dark-theme (&:where(.dark, .dark *));
 @custom-variant dark {
   @media screen {
-    &:where(.dark, .dark *) {
+    @variant dark-theme {
       @slot;
     }
   }
