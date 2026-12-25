@@ -12,7 +12,7 @@ withDefaults(defineProps<Props>(), {
 });
 
 const emit = defineEmits<{
-  (e: "submit", payload: CreateProductPayload): void;
+  submit: [payload: CreateProductPayload];
 }>();
 
 const categoryLabel = useCategoryLabel();

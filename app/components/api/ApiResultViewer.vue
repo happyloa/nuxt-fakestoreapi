@@ -14,6 +14,7 @@ const rows = computed(() => Math.min(formatted.value.split("\n").length, MAX_ROW
        內容寫在標籤內而不用 :value，游標才會停在開頭，聚焦時不會捲到最底。 -->
   <label class="block space-y-2">
     <span class="meta block text-slate-500 dark:text-slate-400">{{ label }}</span>
+    <!-- eslint-disable vue/no-textarea-mustache -->
     <textarea
       :rows="rows"
       readonly

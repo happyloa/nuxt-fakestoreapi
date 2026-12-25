@@ -3,9 +3,9 @@ import { MAX_LINE_QUANTITY } from "#shared/utils/limits";
 import type { CartItem } from "~/utils/cart";
 
 defineEmits<{
-  (e: "increment", id: number): void;
-  (e: "decrement", id: number): void;
-  (e: "remove", id: number): void;
+  increment: [id: number];
+  decrement: [id: number];
+  remove: [id: number];
 }>();
 
 withDefaults(

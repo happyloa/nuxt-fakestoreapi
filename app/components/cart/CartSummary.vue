@@ -1,7 +1,7 @@
 <script setup lang="ts">
 defineEmits<{
-  (e: "clear"): void;
-  (e: "checkout"): void;
+  clear: [];
+  checkout: [];
 }>();
 
 withDefaults(

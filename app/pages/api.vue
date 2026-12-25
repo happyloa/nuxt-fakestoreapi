@@ -77,8 +77,8 @@ usePageSeo(() => ({
       </button>
     </div>
     <section
-      id="panel-products"
       v-show="activeResource === 'products'"
+      id="panel-products"
       role="tabpanel"
       aria-labelledby="tab-products"
       tabindex="0"
@@ -86,8 +86,8 @@ usePageSeo(() => ({
       <LazyProductsSection />
     </section>
     <section
-      id="panel-carts"
       v-show="activeResource === 'carts'"
+      id="panel-carts"
       role="tabpanel"
       aria-labelledby="tab-carts"
       tabindex="0"
@@ -95,8 +95,8 @@ usePageSeo(() => ({
       <LazyCartsSection />
     </section>
     <section
-      id="panel-users"
       v-show="activeResource === 'users'"
+      id="panel-users"
       role="tabpanel"
       aria-labelledby="tab-users"
       tabindex="0"

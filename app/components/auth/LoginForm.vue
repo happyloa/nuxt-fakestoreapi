@@ -10,7 +10,7 @@ withDefaults(defineProps<Props>(), {
 });
 
 const emit = defineEmits<{
-  (e: "submit", credentials: { username: string; password: string }): void;
+  submit: [credentials: { username: string; password: string }];
 }>();
 
 const form = reactive({

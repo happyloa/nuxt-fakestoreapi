@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Product } from "#shared/types/fakestore";
 defineProps<{ product: Product }>();
-defineEmits<{ (e: "add-to-cart", product: Product): void }>();
+defineEmits<{ "add-to-cart": [product: Product] }>();
 const localePath = useLocalePath();
 const categoryLabel = useCategoryLabel();
 </script>

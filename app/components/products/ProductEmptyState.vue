@@ -7,7 +7,7 @@ withDefaults(defineProps<{ hasActiveFilters?: boolean }>(), {
   hasActiveFilters: false,
 });
 
-defineEmits<{ (e: "reset"): void }>();
+defineEmits<{ reset: [] }>();
 </script>
 
 <template>

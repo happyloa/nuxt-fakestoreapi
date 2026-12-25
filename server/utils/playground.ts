@@ -7,6 +7,7 @@ const ITEM = new RegExp(`^(products|users|carts)/${ENTITY_ID_SOURCE}$`);
 const QUERY_PATH = new RegExp(
   `^(products/categories|products/category/[^/]{1,120}|carts/user/${ENTITY_ID_SOURCE})$`,
 );
+// eslint-disable-next-line no-control-regex -- rejecting them is the point
 const UNSAFE_SEGMENT = /[\\/\u0000-\u001f\u007f]/;
 const SECRET_KEYS = new Set(["password", "token", "__v"]);
 

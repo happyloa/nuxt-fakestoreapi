@@ -2,9 +2,9 @@
 import type { Product } from "#shared/types/fakestore";
 
 const emit = defineEmits<{
-  (e: "add-to-cart", product: Product): void;
-  (e: "reset"): void;
-  (e: "retry"): void;
+  "add-to-cart": [product: Product];
+  reset: [];
+  retry: [];
 }>();
 
 withDefaults(

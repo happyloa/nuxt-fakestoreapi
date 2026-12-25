@@ -2,7 +2,7 @@
 import type { Product } from "#shared/types/fakestore";
 
 defineEmits<{
-  (e: "add-to-cart", product: Product): void;
+  "add-to-cart": [product: Product];
 }>();
 
 defineProps<{

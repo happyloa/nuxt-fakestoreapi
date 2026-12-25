@@ -22,10 +22,10 @@ const props = withDefaults(
   },
 );
 const emit = defineEmits<{
-  (e: "update:category", value: string): void;
-  (e: "update:sort", value: "asc" | "desc"): void;
-  (e: "update:search", value: string): void;
-  (e: "reset"): void;
+  "update:category": [value: string];
+  "update:sort": [value: "asc" | "desc"];
+  "update:search": [value: string];
+  reset: [];
 }>();
 const { t } = useI18n();
 const categoryLabel = useCategoryLabel();

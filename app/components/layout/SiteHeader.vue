@@ -97,8 +97,8 @@ useHead(() => ({
       </div>
     </div>
     <dialog
-      ref="menu"
       id="site-navigation-mobile"
+      ref="menu"
       data-lenis-prevent
       :aria-label="t('navigation.menu')"
       class="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none border-0 bg-paper p-0 text-slate-900 backdrop:bg-transparent dark:bg-slate-950 dark:text-paper"

@@ -18,7 +18,8 @@ Windows 若升級後 `npm --version` 沒變，改用：`npm.cmd install --global
 
 | 指令 | 用途 |
 | --- | --- |
-| `npm run verify` | 型別檢查、離線測試、安全稽核 |
+| `npm run verify` | 程式碼檢查、型別檢查、離線測試、安全稽核 |
+| `npm run format` | 用 ESLint 與 Prettier 自動修正 |
 | `npm run test:e2e` | Playwright，需先 `npm run build`；設 `E2E_CHANNEL=chrome` 可用本機 Chrome |
 | `npm run build` / `npm start` | Node 建置與啟動 |
 | `npm run build:cloudflare` | 測試後輸出 Cloudflare Pages 的 `dist` |

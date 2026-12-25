@@ -6,7 +6,7 @@ type MotionEngine = NonNullable<Awaited<ReturnType<typeof loadMotion>>>;
  */
 export function useGsap(
   scope: Readonly<Ref<HTMLElement | null>>,
-  setup: (engine: MotionEngine, root: HTMLElement) => void | (() => void),
+  setup: (engine: MotionEngine, root: HTMLElement) => (() => void) | undefined,
 ) {
   let media: gsap.MatchMedia | undefined;
   let unmounted = false;

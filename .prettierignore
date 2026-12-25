@@ -1,0 +1,4 @@
+# .gitignore is respected as well.
+package-lock.json
+public
+*.md

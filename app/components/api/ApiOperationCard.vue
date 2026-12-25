@@ -16,7 +16,7 @@ withDefaults(
   { description: "", destructive: false, resultLabel: "" },
 );
 
-defineEmits<{ (e: "submit"): void }>();
+defineEmits<{ submit: [] }>();
 </script>
 
 <template>
