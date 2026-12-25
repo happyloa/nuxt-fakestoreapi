@@ -672,6 +672,111 @@ test("retrying the product form's categories shows progress", async ({ page }) =
   await expect(main(page)).toContainText("載入");
 });
 
+test("a half-filled product survives a sign-out in another tab", async ({ page, context }) => {
+  await login(page, "/products/new");
+  const title = page.getByLabel("商品名稱");
+  await title.fill("Half done");
+  const other = await context.newPage();
+  await openPage(other, "/account");
+  await other.waitForLoadState("networkidle");
+  await button(other, "登出帳號").press("Enter");
+  await expect(page).toHaveURL(/\/login\?redirect=\/products\/new$/);
+  await button(page, "登入").click();
+  await expect(title).toHaveValue("Half done");
+
+  // Another member starts with an empty form.
+  await context.clearCookies();
+  await page.evaluate(() =>
+    window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })),
+  );
+  await expect(page).toHaveURL(/\/login\?redirect=\/products\/new$/);
+  await page.locator("input[autocomplete=username]").fill("johnd");
+  await button(page, "登入").click();
+  await expect(title).toHaveValue("");
+});
+
+test("a replaced page change does not leave its language behind", async ({ page }) => {
+  await openPage(page, "/cart");
+  const language = page.locator("html");
+  await button(page, /^EN/).click();
+  await expect(language).toHaveAttribute("lang", "en-US");
+  await button(page, /^繁中/).click();
+  await expect(page).toHaveURL(/:\d+\/cart$/);
+  await expect(language).toHaveAttribute("lang", "zh-TW");
+  const release = Promise.withResolvers();
+  let held = 0;
+  await page.route("**/en/messages.json", async (route) => {
+    held++;
+    await release.promise;
+    await route.continue();
+  });
+  await page.evaluate(() => history.back());
+  await expect.poll(() => held).toBe(1);
+  await page.evaluate(() => history.back());
+  await page.waitForTimeout(200);
+  const loaded = page.waitForResponse("**/en/messages.json");
+  release.resolve();
+  await loaded;
+  await page.waitForTimeout(300);
+  await expect(page).toHaveURL(/:\d+\/cart$/);
+  await expect(language).toHaveAttribute("lang", "zh-TW");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("購物車");
+});
+
+test("switching language keeps the page that is being opened, and capitals in the address", async ({
+  page,
+}) => {
+  await openPage(page, "/cart");
+  await page.waitForLoadState("networkidle");
+  await holdNextPage(page);
+  await follow(page, "API 操作台");
+  await page.waitForFunction(() => window.arrive);
+  await page.evaluate(() => (window.arrive = undefined));
+  await button(page, /^EN/).click();
+  await page.waitForFunction(() => window.arrive);
+  await page.evaluate(() => window.arrived());
+  await expect(page).toHaveURL(/\/en\/api$/);
+  await expect(page.locator("html")).toHaveAttribute("lang", "en-US");
+
+  await openPage(page, "/EN/api");
+  await follow(page, "Cart 0");
+  await expect(page).toHaveURL(/\/en\/cart$/);
+  await page.evaluate(() => history.back());
+  await expect(page.getByRole("tab").first()).toBeVisible();
+  await page.waitForTimeout(300);
+  await expect(page).toHaveURL(/\/EN\/api$/);
+  await expect(page.locator("html")).toHaveAttribute("lang", "en-US");
+});
+
+test("a slow answer does not wipe the next product", async ({ page }) => {
+  await login(page, "/products/new");
+  await page.getByLabel("商品名稱").fill("First");
+  await page.getByLabel("價格").fill("42");
+  await page.getByLabel("商品描述").fill("Text");
+  await page.getByLabel("圖片").fill("https://example.com/a.png");
+  await page.getByRole("combobox").selectOption({ index: 1 });
+  const release = Promise.withResolvers();
+  await page.route("**/api/playground/products", async (route) => {
+    await release.promise;
+    await route.continue();
+  });
+  await button(page, "送出建立").click();
+  await follow(page, "購物車 0");
+  await follow(page, "建立商品");
+  await page.getByLabel("商品名稱").fill("Next");
+  release.resolve();
+  await expect(page.locator("body > [role=status]")).toContainText("First");
+  await expect(page.getByLabel("商品名稱")).toHaveValue("Next");
+});
+
+test("a damaged language cookie does not break the site", async ({ context, page }) => {
+  const url = test.info().project.use.baseURL;
+  await context.addCookies([{ name: "i18n_redirected", value: "%E0%A4%A", url }]);
+  await openPage(page, "/cart");
+  await expect(page.locator("html")).toHaveAttribute("lang", "zh-TW");
+  await expect(main(page)).toContainText("購物車是空的");
+});
+
 test("the API console clears old results on a field error and names what it updated", async ({
   page,
 }) => {

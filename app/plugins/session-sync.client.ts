@@ -1,4 +1,4 @@
-import { isNavigationFailure, NavigationFailureType } from "vue-router";
+import { latest, onArrival } from "~/middleware/latest.global";
 
 /**
  * Signing in or out in one tab carries over to the others. Tabs only tell each
@@ -28,25 +28,13 @@ export default defineNuxtPlugin((nuxtApp) => {
 
   // Members-only pages ask signed-out visitors to sign in. During a page change
   // the page being opened counts, not the one being left.
-  let changingPage = false;
   const requireLogin = async () => {
-    if (changingPage || !auth.initialized || auth.isAuthenticated) return;
+    if (latest.changing || !auth.initialized || auth.isAuthenticated) return;
     const { meta, fullPath } = router.currentRoute.value;
     if (meta.middleware !== "auth") return;
     await router.replace({ path: localePath("/login"), query: { redirect: fullPath } });
   };
-  const arrive = () => {
-    changingPage = false;
-    void requireLogin();
-  };
-  router.beforeEach(() => {
-    changingPage = true;
-  });
-  // A cancelled page change is no arrival: a newer one is still on its way.
-  router.afterEach((_to, _from, failure) => {
-    if (!isNavigationFailure(failure, NavigationFailureType.cancelled)) arrive();
-  });
-  router.onError(arrive);
+  onArrival(router, () => void requireLogin());
 
   const follow = async () => {
     const previous = auth.user?.id;

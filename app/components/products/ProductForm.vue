@@ -17,22 +17,11 @@ const emit = defineEmits<{
 
 const categoryLabel = useCategoryLabel();
 
-const form = reactive({
-  title: "",
-  price: "",
-  description: "",
-  image: "",
-  category: "",
-});
+const { draft: form } = useProductDraft();
 
 const handleSubmit = () => {
-  emit("submit", {
-    title: form.title,
-    price: Number(form.price),
-    description: form.description,
-    image: form.image,
-    category: form.category,
-  });
+  const { title, price, description, image, category } = form.value;
+  emit("submit", { title, price: Number(price), description, image, category });
 };
 </script>
 
