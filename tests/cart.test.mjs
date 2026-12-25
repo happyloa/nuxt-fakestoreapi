@@ -70,6 +70,28 @@ test("checkout succeeds normally and ordinary clear stays blocked while pending"
   assert.deepEqual(input.options.body, { lines: [{ productId: 1, quantity: 1 }] });
 });
 
+test("a slow session check cannot undo a newer sign-in, and a failed one keeps the user", async (t) => {
+  const checks = [];
+  const { auth } = createStores(t, (url) => {
+    if (url === "/api/auth/session") {
+      return Promise.resolve({ authenticated: true, user: { id: 3, username: "johnd" } });
+    }
+    checks.push(deferred());
+    return checks.at(-1).promise;
+  });
+  const slow = auth.fetchUser();
+  assert.equal(await auth.loginUser("johnd", "secret"), true);
+  checks[0].resolve({ authenticated: false, user: null });
+  await slow;
+  assert.equal(auth.user.id, 3);
+
+  const failing = auth.fetchUser();
+  checks[1].reject(new Error("offline"));
+  await failing;
+  assert.equal(auth.user.id, 3);
+  assert.equal(auth.initialized, false);
+});
+
 test("current checkout failure preserves cart and rejects for the page's error handler", async (t) => {
   const error = new Error("checkout failed");
   const { cart } = createStores(t, async () => {

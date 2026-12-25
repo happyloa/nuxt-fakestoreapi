@@ -373,6 +373,66 @@ test("items added in another tab during a checkout stay in the cart", async ({ p
   ).toEqual([[2, 1]]);
 });
 
+test("signing in and out in one tab carries over to the others", async ({ page, context }) => {
+  const account = (tab) => tab.getByRole("link", { name: "我的帳號", exact: true }).first();
+  const signIn = (tab) => tab.getByRole("link", { name: "會員登入", exact: true }).first();
+  const shopping = await context.newPage();
+  const waiting = await context.newPage();
+  await openPage(shopping, "/product/1");
+  await button(shopping, "加入購物車").click();
+  await openPage(waiting, "/login?redirect=/users");
+  await login(page);
+
+  // A guest's tab can check out at once; a login page moves on to its target.
+  await expect(account(shopping)).toBeVisible();
+  await expect(waiting).toHaveURL(/\/users$/);
+  await expect(main(waiting)).toContainText("mor_2314");
+  await follow(shopping, "購物車 1");
+  await button(shopping, "示範結帳").click();
+  await expect(main(shopping)).toContainText("示範結帳收據");
+
+  await button(page, "登出帳號").press("Enter");
+  await expect(signIn(shopping)).toBeVisible();
+  await expect(main(shopping)).not.toContainText("示範結帳收據");
+  // Members-only pages ask to sign in again.
+  await expect(waiting).toHaveURL(/\/login\?redirect=\/users$/);
+
+  // Another account: the other tabs follow it, and the last order is forgotten.
+  await openPage(page, "/login");
+  await page.locator("input[autocomplete=username]").fill("johnd");
+  await button(page, "登入").click();
+  await expect(waiting).toHaveURL(/\/users$/);
+  await account(shopping).click();
+  await expect(main(shopping)).toContainText("johnd");
+  await expect(main(shopping)).toContainText("沒有");
+
+  // A failed check changes nothing.
+  await context.route("**/api/auth/me", (route) => route.abort());
+  const checked = shopping.waitForEvent("requestfailed");
+  await page.evaluate(() => localStorage.setItem("storefront-session-changed", "test"));
+  await checked;
+  await expect(main(shopping)).toContainText("johnd");
+});
+
+test("a tab that is still loading catches up with a sign-out elsewhere", async ({
+  page,
+  context,
+}) => {
+  await login(page);
+  const loading = await context.newPage();
+  const scripts = Promise.withResolvers();
+  await loading.route("**/_nuxt/*.js", async (route) => {
+    await scripts.promise;
+    await route.continue();
+  });
+  await loading.goto("/account", { waitUntil: "commit" });
+  await expect(main(loading)).toContainText("mor_2314");
+  await button(page, "登出帳號").press("Enter");
+  await expect(page.getByRole("link", { name: "會員登入" }).first()).toBeVisible();
+  scripts.resolve();
+  await expect(loading).toHaveURL(/\/login\?redirect=\/account$/);
+});
+
 test("a cancelled login stays put, and a failed language switch keeps the page readable", async ({
   page,
 }) => {

@@ -29,10 +29,8 @@ const cart = { id: 1, userId: 2, date: "2026-01-01", products: [{ productId: 1, 
 const data = {
   "/carts": [cart],
   "/carts/1": cart,
-  "/auth/login": {
-    token: "header." + Buffer.from('{"sub":2}').toString("base64url") + ".signature",
-  },
   "/users/2": user,
+  "/users/3": { ...user, id: 3, username: "johnd" },
   "/users": [user],
   "/products": [product],
   "/products/categories": [product.category],
@@ -48,6 +46,10 @@ const upstream = createServer(async (req, res) => {
   if (path === "/auth/login" && payload.password !== "83r5^_") {
     res.writeHead(401, { "Content-Type": "text/html" }).end("username or password is incorrect");
     return;
+  }
+  if (path === "/auth/login") {
+    const claims = JSON.stringify({ sub: payload.username === "johnd" ? 3 : 2 });
+    data[path] = { token: `header.${Buffer.from(claims).toString("base64url")}.signature` };
   }
   if (path === "/products/500") {
     res.writeHead(503, { "Content-Type": "text/html" }).end("<h1>Unavailable</h1>");

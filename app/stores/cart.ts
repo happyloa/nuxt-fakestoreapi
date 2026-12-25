@@ -66,10 +66,14 @@ export const useCartStore = defineStore("cart", {
     clear() {
       if (!this.loading) this.items = [];
     },
-    /** Forget everything for this visitor (logout) and drop pending checkout responses. */
+    /** Forget everything for this visitor (logout). */
     reset() {
-      this.checkoutGeneration++;
       this.items = [];
+      this.forgetOrder();
+    },
+    /** Forget the last order and drop pending checkout responses. */
+    forgetOrder() {
+      this.checkoutGeneration++;
       this.receipt = null;
       this.justCheckedOut = false;
       this.loading = false;

@@ -11,14 +11,19 @@ export const useAuthStore = defineStore("auth", () => {
   const initialized = ref(false);
   const isAuthenticated = computed(() => user.value !== null);
   const requestFetch = useRequestFetch();
+  // Goes up whenever the session changes or is checked again, so that a slow
+  // check cannot bring back an older answer.
+  let revision = 0;
   const fetchUser = async () => {
+    const current = ++revision;
     try {
       const session = await requestFetch<SessionResponse>("/api/auth/me");
+      if (current !== revision) return;
       user.value = session.authenticated ? session.user : null;
       initialized.value = true;
     } catch {
-      // Treated as signed out; the next navigation retries.
-      user.value = null;
+      // Keep what is known; the next members-only page checks again.
+      if (current === revision) initialized.value = false;
     }
   };
   const loginUser = async (username: string, password: string) => {
@@ -30,6 +35,7 @@ export const useAuthStore = defineStore("auth", () => {
         method: "POST",
         body: { username, password },
       });
+      revision++;
       user.value = session.authenticated ? session.user : null;
       initialized.value = true;
       return isAuthenticated.value;
@@ -42,6 +48,7 @@ export const useAuthStore = defineStore("auth", () => {
     }
   };
   const clearSession = () => {
+    revision++;
     user.value = null;
     useUsersStore().$reset();
   };
