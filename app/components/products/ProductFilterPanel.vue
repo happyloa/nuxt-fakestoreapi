@@ -60,11 +60,8 @@ const sortOptions = computed(() => [
           :class="tabClass(selectedCategory === category.value)"
           @click="emit('update:category', category.value)"
         >
-          <span class="self-center">{{ category.label }}</span
-          ><span class="sr-only"> (</span
-          ><span class="mt-3 font-mono text-[11px] tabular-nums">{{
-            category.count
-          }}</span
+          <span class="self-center">{{ category.label }}</span><span class="sr-only"> (</span
+          ><span class="mt-3 font-mono text-[11px] tabular-nums">{{ category.count }}</span
           ><span class="sr-only">)</span>
         </button>
       </template>

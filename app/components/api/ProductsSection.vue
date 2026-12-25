@@ -69,7 +69,8 @@ const runDelete = () => {
         :state="query.state"
         :action="$t('api.actions.runQuery')"
         :result-label="$t('api.results.preview')"
-        @submit="runQuery">
+        @submit="runQuery"
+      >
         <div class="grid gap-4 sm:grid-cols-2">
           <BaseSelect
             v-model="queryForm.category"
@@ -80,14 +81,16 @@ const runDelete = () => {
                 label: categoryLabel(category),
                 value: category,
               })),
-            ]" />
+            ]"
+          />
           <BaseInput
             v-model.number="queryForm.limit"
             type="number"
             min="1"
             max="20"
             :label="$t('api.fields.limit')"
-            required />
+            required
+          />
         </div>
         <BaseSelect
           v-model="queryForm.sort"
@@ -95,7 +98,8 @@ const runDelete = () => {
           :options="[
             { label: $t('api.fields.sortAsc'), value: 'asc' },
             { label: $t('api.fields.sortDesc'), value: 'desc' },
-          ]" />
+          ]"
+        />
       </ApiOperationCard>
 
       <ApiOperationCard
@@ -103,13 +107,15 @@ const runDelete = () => {
         :description="$t('api.products.singleDescription')"
         :state="byId.state"
         :action="$t('api.actions.fetch')"
-        @submit="runById">
+        @submit="runById"
+      >
         <BaseInput
           v-model="byIdForm.id"
           type="number"
           min="1"
           :label="$t('api.fields.productId')"
-          required />
+          required
+        />
       </ApiOperationCard>
 
       <ApiOperationCard
@@ -117,19 +123,22 @@ const runDelete = () => {
         :description="$t('api.products.categoriesDescription')"
         :state="categories.state"
         :action="$t('api.actions.fetch')"
-        @submit="runCategories" />
+        @submit="runCategories"
+      />
 
       <ApiOperationCard
         :title="$t('api.products.updateTitle')"
         :description="$t('api.products.updateDescription')"
         :state="update.state"
         :action="$t('api.actions.update')"
-        @submit="runUpdate">
+        @submit="runUpdate"
+      >
         <ApiUpdateFields
           v-model:id="updateForm.id"
           v-model:method="updateForm.method"
           v-model:payload="updateForm.payload"
-          :id-label="$t('api.fields.productId')" />
+          :id-label="$t('api.fields.productId')"
+        />
       </ApiOperationCard>
 
       <ApiOperationCard
@@ -138,13 +147,15 @@ const runDelete = () => {
         :state="remove.state"
         :action="$t('api.actions.delete')"
         destructive
-        @submit="runDelete">
+        @submit="runDelete"
+      >
         <BaseInput
           v-model="deleteForm.id"
           type="number"
           min="1"
           :label="$t('api.fields.productId')"
-          required />
+          required
+        />
       </ApiOperationCard>
     </div>
   </section>

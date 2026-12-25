@@ -130,11 +130,9 @@ export default defineNuxtConfig({
           "frame-ancestors 'none'",
           "object-src 'none'",
         ].join("; "),
-        "Permissions-Policy":
-          "camera=(), geolocation=(), microphone=(), fullscreen=(), payment=()",
+        "Permissions-Policy": "camera=(), geolocation=(), microphone=(), fullscreen=(), payment=()",
         "Referrer-Policy": "strict-origin-when-cross-origin",
-        "Strict-Transport-Security":
-          "max-age=63072000; includeSubDomains; preload",
+        "Strict-Transport-Security": "max-age=63072000; includeSubDomains; preload",
         "Cross-Origin-Opener-Policy": "same-origin",
         "X-Content-Type-Options": "nosniff",
         "X-Frame-Options": "DENY",

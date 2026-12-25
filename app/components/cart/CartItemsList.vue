@@ -32,11 +32,7 @@ const stepClass =
       class="divide-y divide-rule border-y border-rule dark:divide-rule-dark dark:border-rule-dark"
       aria-busy="true"
     >
-      <li
-        v-for="index in 3"
-        :key="`cart-skeleton-${index}`"
-        class="flex items-center gap-4 py-5"
-      >
+      <li v-for="index in 3" :key="`cart-skeleton-${index}`" class="flex items-center gap-4 py-5">
         <BaseSkeleton class="size-20" />
         <div class="flex-1 space-y-2">
           <BaseSkeleton class="h-4 w-3/5" />
@@ -54,8 +50,7 @@ const stepClass =
         :key="item.id"
         class="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-x-4 gap-y-4 py-5 sm:grid-cols-[5.5rem_minmax(0,1fr)_auto] sm:items-center"
       >
-        <span
-          class="flex aspect-square items-center justify-center bg-plate p-2"
+        <span class="flex aspect-square items-center justify-center bg-plate p-2"
           ><img
             :src="item.image"
             alt=""
@@ -78,9 +73,7 @@ const stepClass =
         <div
           class="col-start-2 flex items-center justify-between gap-5 sm:col-start-auto sm:justify-end"
         >
-          <div
-            class="flex items-center border border-slate-900 dark:border-paper/70"
-          >
+          <div class="flex items-center border border-slate-900 dark:border-paper/70">
             <button
               type="button"
               :class="stepClass"

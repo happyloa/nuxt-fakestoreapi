@@ -26,13 +26,7 @@ if (authStore.isAuthenticated) {
   navigateTo(resolveRedirect());
 }
 
-const handleSubmit = async ({
-  username,
-  password,
-}: {
-  username: string;
-  password: string;
-}) => {
+const handleSubmit = async ({ username, password }: { username: string; password: string }) => {
   await authStore.loginUser(username, password);
   if (authStore.isAuthenticated) {
     notifications.success(
@@ -51,12 +45,8 @@ usePageSeo(() => ({
 </script>
 
 <template>
-  <div
-    class="mx-auto grid max-w-6xl gap-12 py-2 lg:grid-cols-2 lg:gap-0 lg:py-8"
-  >
-    <div
-      class="flex flex-col border-rule lg:border-r lg:pr-16 dark:border-rule-dark"
-    >
+  <div class="mx-auto grid max-w-6xl gap-12 py-2 lg:grid-cols-2 lg:gap-0 lg:py-8">
+    <div class="flex flex-col border-rule lg:border-r lg:pr-16 dark:border-rule-dark">
       <p class="meta mb-6 text-slate-500 dark:text-slate-400">Storefront Lab</p>
       <!-- 視覺上的標語；頁面標題是右側表單的 h1。 -->
       <p
@@ -64,17 +54,14 @@ usePageSeo(() => ({
       >
         {{ $t("auth.login.welcome") }}
       </p>
-      <p
-        class="mt-5 max-w-sm text-sm leading-7 text-slate-600 dark:text-slate-300"
-      >
+      <p class="mt-5 max-w-sm text-sm leading-7 text-slate-600 dark:text-slate-300">
         {{ $t("auth.login.welcomeDescription") }}
       </p>
       <NuxtLink
         :to="localePath('/')"
         :class="UNDERLINE_LINK_CLASS"
         class="mt-8 self-start lg:mt-auto"
-        >{{ $t("cart.continueShopping")
-        }}<SiteIcon name="arrow" class="h-4 w-4"
+        >{{ $t("cart.continueShopping") }}<SiteIcon name="arrow" class="h-4 w-4"
       /></NuxtLink>
     </div>
     <LoginForm

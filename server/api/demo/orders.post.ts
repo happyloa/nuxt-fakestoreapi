@@ -1,7 +1,4 @@
-import {
-  createError,
-  defineEventHandler,
-} from "h3";
+import { createError, defineEventHandler } from "h3";
 import type { CartLine, DemoOrder } from "#shared/types/storefront";
 import { MAX_CART_LINES, MAX_LINE_QUANTITY, parseEntityId } from "#shared/utils/limits";
 import { isRecord } from "../../utils/fakestore-schema";

@@ -15,20 +15,17 @@ function moveTab(event: KeyboardEvent) {
   if (!keys.includes(event.key)) return;
   event.preventDefault();
   const buttons = Array.from(
-    (
-      event.currentTarget as HTMLElement
-    ).parentElement!.querySelectorAll<HTMLButtonElement>("button"),
+    (event.currentTarget as HTMLElement).parentElement!.querySelectorAll<HTMLButtonElement>(
+      "button",
+    ),
   );
-  const index = resources.value.findIndex(
-    (item) => item.value === activeResource.value,
-  );
+  const index = resources.value.findIndex((item) => item.value === activeResource.value);
   const next =
     event.key === "Home"
       ? 0
       : event.key === "End"
         ? buttons.length - 1
-        : (index + (event.key === "ArrowRight" ? 1 : -1) + buttons.length) %
-          buttons.length;
+        : (index + (event.key === "ArrowRight" ? 1 : -1) + buttons.length) % buttons.length;
   activeResource.value = resources.value[next]!.value;
   buttons[next]?.focus();
 }
@@ -47,11 +44,7 @@ usePageSeo(() => ({
 
 <template>
   <div class="space-y-12">
-    <BaseSectionHeading
-      :level="1"
-      :title="$t('api.title')"
-      :description="$t('api.subtitle')"
-    />
+    <BaseSectionHeading :level="1" :title="$t('api.title')" :description="$t('api.subtitle')" />
 
     <BaseAlert variant="info">{{ $t("api.demoNotice") }}</BaseAlert>
     <div

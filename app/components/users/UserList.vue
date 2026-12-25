@@ -20,13 +20,13 @@ const emit = defineEmits<{ "update:search": [value: string]; retry: [] }>();
 
 <template>
   <section class="space-y-6" aria-labelledby="user-list-heading">
-    <div
-      class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <BaseSectionHeading
         heading-id="user-list-heading"
         :level="1"
         :title="$t('users.list.title')"
-        :description="$t('users.list.description')" />
+        :description="$t('users.list.description')"
+      />
       <BaseInput
         :model-value="search"
         type="search"
@@ -34,18 +34,22 @@ const emit = defineEmits<{ "update:search": [value: string]; retry: [] }>();
         class="sm:w-64"
         :label="$t('users.list.searchLabel')"
         :placeholder="$t('users.list.searchPlaceholder')"
-        @update:model-value="emit('update:search', $event as string)" />
+        @update:model-value="emit('update:search', $event as string)"
+      />
     </div>
     <div v-if="loading" class="grid gap-4 sm:grid-cols-2" aria-busy="true">
       <BaseSkeleton v-for="index in 4" :key="index" class="h-40 w-full" />
     </div>
     <BaseAlert v-else-if="error" variant="error">
       <p class="mb-3">{{ error }}</p>
-      <BaseButton variant="outline" size="sm" @click="emit('retry')">{{ $t("ui.retry") }}</BaseButton>
+      <BaseButton variant="outline" size="sm" @click="emit('retry')">{{
+        $t("ui.retry")
+      }}</BaseButton>
     </BaseAlert>
     <p
       v-else-if="!users.length"
-      class="border border-rule px-6 py-14 text-center text-sm text-slate-600 dark:border-rule-dark dark:text-slate-300">
+      class="border border-rule px-6 py-14 text-center text-sm text-slate-600 dark:border-rule-dark dark:text-slate-300"
+    >
       {{ $t("users.list.empty") }}
     </p>
     <ul v-else role="list" class="grid gap-6 sm:grid-cols-2">

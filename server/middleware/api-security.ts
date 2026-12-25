@@ -1,4 +1,11 @@
-import { createError, defineEventHandler, getCookie, getHeader, getRequestURL, setResponseHeader } from "h3";
+import {
+  createError,
+  defineEventHandler,
+  getCookie,
+  getHeader,
+  getRequestURL,
+  setResponseHeader,
+} from "h3";
 import { MAX_API_BODY_BYTES } from "../utils/request-body";
 import { SESSION_COOKIE_NAME } from "../utils/session";
 
@@ -20,8 +27,10 @@ export default defineEventHandler((event) => {
   }
   if (["GET", "HEAD", "OPTIONS"].includes(event.method)) return;
   const origin = getHeader(event, "origin");
-  if (getHeader(event, "sec-fetch-site") === "cross-site"
-    || (origin && origin !== getRequestURL(event).origin)) {
+  if (
+    getHeader(event, "sec-fetch-site") === "cross-site" ||
+    (origin && origin !== getRequestURL(event).origin)
+  ) {
     throw createError({ statusCode: 403, statusMessage: "Cross-origin requests are not allowed" });
   }
   const mediaType = getHeader(event, "content-type")?.split(";", 1)[0]?.trim().toLowerCase();

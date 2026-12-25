@@ -48,7 +48,9 @@
 /* Static dots, replaced by p5 in HalftonePlate. */
 @utility halftone {
   --dots: radial-gradient(circle at 8px 8px, rgb(29 32 26 / 0.23) 1.2px, transparent 1.6px);
-  background: var(--dots) 0 0 / 16px 32px, var(--dots) 8px 16px / 16px 32px;
+  background:
+    var(--dots) 0 0 / 16px 32px,
+    var(--dots) 8px 16px / 16px 32px;
 }
 
 @layer base {

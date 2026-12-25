@@ -27,13 +27,23 @@ export function createHalftone(host: HTMLElement, area: HTMLElement, onStart: ()
   const { signal } = lifetime;
   let started = 0;
 
-  area.addEventListener("pointermove", (event) => {
-    const box = host.getBoundingClientRect();
-    pointer.x = event.clientX - box.left;
-    pointer.y = event.clientY - box.top;
-    pointer.target = 1;
-  }, { passive: true, signal });
-  area.addEventListener("pointerleave", () => { pointer.target = 0; }, { signal });
+  area.addEventListener(
+    "pointermove",
+    (event) => {
+      const box = host.getBoundingClientRect();
+      pointer.x = event.clientX - box.left;
+      pointer.y = event.clientY - box.top;
+      pointer.target = 1;
+    },
+    { passive: true, signal },
+  );
+  area.addEventListener(
+    "pointerleave",
+    () => {
+      pointer.target = 0;
+    },
+    { signal },
+  );
 
   const sketch = new p5((p) => {
     p.setup = () => {

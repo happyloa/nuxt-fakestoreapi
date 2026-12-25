@@ -17,16 +17,14 @@ onMounted(handleScroll);
 
 <template>
   <!-- 由 layouts/default.vue 以 ClientOnly + Teleport 掛載。 -->
-  <Transition
-    enter-from-class="translate-y-2 opacity-0"
-    leave-to-class="translate-y-2 opacity-0"
-  >
+  <Transition enter-from-class="translate-y-2 opacity-0" leave-to-class="translate-y-2 opacity-0">
     <button
       v-if="isVisible"
       type="button"
       class="inline-flex h-12 w-12 cursor-pointer items-center justify-center border border-slate-900 bg-paper text-slate-900 transition duration-200 ease-[ease] hover:bg-slate-900 hover:text-paper dark:border-paper/70 dark:bg-slate-950 dark:text-paper dark:hover:bg-paper dark:hover:text-slate-950"
       :aria-label="$t('ui.backToTop')"
-      @click="scrollToTop">
+      @click="scrollToTop"
+    >
       <SiteIcon name="up" class="h-5 w-5" />
     </button>
   </Transition>

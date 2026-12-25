@@ -9,9 +9,7 @@ useHead(() => ({
 </script>
 
 <template>
-  <div
-    class="flex min-h-screen flex-col bg-paper text-slate-900 dark:bg-slate-950 dark:text-paper"
-  >
+  <div class="flex min-h-screen flex-col bg-paper text-slate-900 dark:bg-slate-950 dark:text-paper">
     <a
       href="#main-content"
       class="sr-only focus:not-sr-only focus:fixed focus:left-5 focus:top-4 focus:z-[100] focus:bg-brand focus:px-4 focus:py-3 focus:text-white"

@@ -22,15 +22,35 @@ export function parseStoredCart(value: string | null): CartItem[] {
     const data: unknown = JSON.parse(value);
     if (!Array.isArray(data) || data.length > MAX_CART_LINES) return [];
     const ids = new Set<number>();
-    return data.filter((item): item is CartItem => {
-      if (!item || typeof item !== "object" || !Number.isSafeInteger(item.id) || item.id < 1 || item.id > MAX_ENTITY_ID
-        || typeof item.title !== "string" || !item.title.trim() || item.title.length > 500
-        || typeof item.price !== "number" || !Number.isFinite(item.price) || item.price < 0 || item.price > MAX_PRICE
-        || !Number.isSafeInteger(item.quantity) || item.quantity < 1 || item.quantity > MAX_LINE_QUANTITY
-        || typeof item.image !== "string" || item.image.length > 2000 || !/^https?:\/\//.test(item.image)
-        || ids.has(item.id)) return false;
-      ids.add(item.id);
-      return true;
-    }).map(({ id, title, price, image, quantity }) => ({ id, title, price, image, quantity }));
-  } catch { return []; }
+    return data
+      .filter((item): item is CartItem => {
+        if (
+          !item ||
+          typeof item !== "object" ||
+          !Number.isSafeInteger(item.id) ||
+          item.id < 1 ||
+          item.id > MAX_ENTITY_ID ||
+          typeof item.title !== "string" ||
+          !item.title.trim() ||
+          item.title.length > 500 ||
+          typeof item.price !== "number" ||
+          !Number.isFinite(item.price) ||
+          item.price < 0 ||
+          item.price > MAX_PRICE ||
+          !Number.isSafeInteger(item.quantity) ||
+          item.quantity < 1 ||
+          item.quantity > MAX_LINE_QUANTITY ||
+          typeof item.image !== "string" ||
+          item.image.length > 2000 ||
+          !/^https?:\/\//.test(item.image) ||
+          ids.has(item.id)
+        )
+          return false;
+        ids.add(item.id);
+        return true;
+      })
+      .map(({ id, title, price, image, quantity }) => ({ id, title, price, image, quantity }));
+  } catch {
+    return [];
+  }
 }

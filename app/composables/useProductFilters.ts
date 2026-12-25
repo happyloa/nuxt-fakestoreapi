@@ -5,23 +5,17 @@ export const useProductFilters = (productsSource: () => Product[]) => {
   const route = useRoute();
   const router = useRouter();
 
-  const qs = (
-    val: string | null | Array<string | null> | undefined,
-  ): string =>
+  const qs = (val: string | null | Array<string | null> | undefined): string =>
     Array.isArray(val) ? (val[0] ?? "") : (val ?? "");
 
   const selectedCategory = ref(qs(route.query.category) || "all");
-  const sortOrder = ref<"asc" | "desc">(
-    qs(route.query.sort) === "desc" ? "desc" : "asc",
-  );
+  const sortOrder = ref<"asc" | "desc">(qs(route.query.sort) === "desc" ? "desc" : "asc");
   const searchQuery = ref(qs(route.query.q));
 
   const filteredProducts = computed(() => {
     let items = [...productsSource()];
     if (selectedCategory.value !== "all") {
-      items = items.filter(
-        (product) => product.category === selectedCategory.value,
-      );
+      items = items.filter((product) => product.category === selectedCategory.value);
     }
     if (searchQuery.value) {
       const keyword = searchQuery.value.trim().toLowerCase();
@@ -37,7 +31,10 @@ export const useProductFilters = (productsSource: () => Product[]) => {
   });
 
   const hasActiveFilters = computed(
-    () => selectedCategory.value !== "all" || searchQuery.value.trim() !== "" || sortOrder.value !== "asc",
+    () =>
+      selectedCategory.value !== "all" ||
+      searchQuery.value.trim() !== "" ||
+      sortOrder.value !== "asc",
   );
 
   // URL 同步加防抖：搜尋逐字輸入時不會每個字元都觸發 router.replace
@@ -62,10 +59,7 @@ export const useProductFilters = (productsSource: () => Product[]) => {
         hash: route.hash,
         query: {
           ...route.query,
-          category:
-            selectedCategory.value !== "all"
-              ? selectedCategory.value
-              : undefined,
+          category: selectedCategory.value !== "all" ? selectedCategory.value : undefined,
           sort: sortOrder.value === "desc" ? "desc" : undefined,
           q: searchQuery.value ? searchQuery.value : undefined,
         },
@@ -75,18 +69,21 @@ export const useProductFilters = (productsSource: () => Product[]) => {
 
   watch([selectedCategory, sortOrder, searchQuery], updateQuery);
 
-  watch(() => route.query, (query) => {
-    const category = qs(query.category) || "all";
-    const sort = qs(query.sort) === "desc" ? "desc" : "asc";
-    const q = qs(query.q);
-    const ownNavigation = filterKey(category, sort, q) === sentFilters;
-    sentFilters = "";
-    if (ownNavigation) return;
-    cancelSync();
-    selectedCategory.value = category;
-    sortOrder.value = sort;
-    searchQuery.value = q;
-  });
+  watch(
+    () => route.query,
+    (query) => {
+      const category = qs(query.category) || "all";
+      const sort = qs(query.sort) === "desc" ? "desc" : "asc";
+      const q = qs(query.q);
+      const ownNavigation = filterKey(category, sort, q) === sentFilters;
+      sentFilters = "";
+      if (ownNavigation) return;
+      cancelSync();
+      selectedCategory.value = category;
+      sortOrder.value = sort;
+      searchQuery.value = q;
+    },
+  );
 
   onBeforeRouteLeave(cancelSync);
   onScopeDispose(cancelSync);

@@ -3,8 +3,7 @@ type MotionEngine = typeof import("~/motion/engine");
 let engine: MotionEngine | null = null;
 let loading: Promise<MotionEngine | null> | undefined;
 
-export const prefersReducedMotion = () =>
-  matchMedia("(prefers-reduced-motion: reduce)").matches;
+export const prefersReducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** The engine once loaded, whatever the current preference: for cleaning up. */
 export const loadedMotionEngine = () => engine;

@@ -9,22 +9,15 @@ const payload = defineModel<string>("payload", { required: true });
 
 <template>
   <div class="grid gap-4 sm:grid-cols-2">
-    <BaseInput
-      v-model="id"
-      type="number"
-      min="1"
-      :label="idLabel"
-      required />
+    <BaseInput v-model="id" type="number" min="1" :label="idLabel" required />
     <BaseSelect
       v-model="method"
       :label="$t('api.fields.method')"
       :options="[
         { label: 'PUT', value: 'PUT' },
         { label: 'PATCH', value: 'PATCH' },
-      ]" />
+      ]"
+    />
   </div>
-  <BaseTextarea
-    v-model="payload"
-    :label="$t('api.fields.payload')"
-    :rows="6" />
+  <BaseTextarea v-model="payload" :label="$t('api.fields.payload')" :rows="6" />
 </template>

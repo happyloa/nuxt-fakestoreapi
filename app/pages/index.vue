@@ -19,9 +19,7 @@ const isPageLoading = usePageLoading(status, () => productsStore.catalogLoaded);
 
 const pageError = computed(() => {
   if (asyncError.value) {
-    return asyncError.value.statusCode === 502
-      ? t("errors.catalogUnavailable")
-      : t("errors.load");
+    return asyncError.value.statusCode === 502 ? t("errors.catalogUnavailable") : t("errors.load");
   }
   return "";
 });

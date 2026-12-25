@@ -37,7 +37,8 @@ function getSessionPassword(event: H3Event): string {
   }
   if (!instancePassword) {
     instancePassword = Array.from(crypto.getRandomValues(new Uint8Array(32)), (byte) =>
-      byte.toString(16).padStart(2, "0")).join("");
+      byte.toString(16).padStart(2, "0"),
+    ).join("");
     console.warn(
       "[session] NUXT_SESSION_PASSWORD is missing or shorter than 32 characters; sessions are limited to this server instance.",
     );

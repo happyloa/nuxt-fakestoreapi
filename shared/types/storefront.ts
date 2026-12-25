@@ -16,7 +16,6 @@ export interface CartLine {
   quantity: number;
 }
 
-
 export interface LoginInput {
   username: string;
   password: string;

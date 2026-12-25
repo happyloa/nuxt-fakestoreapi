@@ -9,9 +9,7 @@ const { t } = useI18n();
 const localeHead = useLocaleHead();
 const localePath = useLocalePath();
 const errorTitle = computed(() =>
-  props.error.statusCode === 404
-    ? t("error.title404")
-    : t("error.titleGeneric"),
+  props.error.statusCode === 404 ? t("error.title404") : t("error.titleGeneric"),
 );
 
 const handleError = () => {
@@ -46,9 +44,7 @@ useHead(() => ({ htmlAttrs: { lang: localeHead.value.htmlAttrs.lang } }));
         {{ errorTitle }}
       </h1>
       <p class="max-w-md text-sm leading-7 text-slate-600 dark:text-slate-400">
-        {{
-          error.statusCode === 404 ? t("error.desc404") : t("error.descGeneric")
-        }}
+        {{ error.statusCode === 404 ? t("error.desc404") : t("error.descGeneric") }}
       </p>
       <BaseButton size="lg" @click="handleError"
         >{{ t("error.backToHome") }}<SiteIcon name="arrow" class="h-4 w-4"

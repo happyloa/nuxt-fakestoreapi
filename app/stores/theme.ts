@@ -10,9 +10,7 @@ const STORAGE_KEY = "theme";
  */
 const getSystemTheme = (): ThemeResolved => {
   if (typeof window === "undefined") return "dark";
-  return window.matchMedia("(prefers-color-scheme: dark)").matches
-    ? "dark"
-    : "light";
+  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 };
 
 /**
@@ -46,10 +44,7 @@ export const useThemeStore = defineStore("theme", {
     applyTheme() {
       if (typeof document === "undefined") return;
       // color-scheme 由 tailwind.css 的 :root / .dark 規則決定。
-      document.documentElement.classList.toggle(
-        "dark",
-        this.resolved === "dark",
-      );
+      document.documentElement.classList.toggle("dark", this.resolved === "dark");
     },
     hydrate() {
       if (this.hydrated) return;
@@ -61,9 +56,7 @@ export const useThemeStore = defineStore("theme", {
 
       // 讀取 localStorage
       try {
-        const stored = localStorage.getItem(
-          STORAGE_KEY,
-        ) as ThemePreference | null;
+        const stored = localStorage.getItem(STORAGE_KEY) as ThemePreference | null;
         if (stored === "light" || stored === "dark" || stored === "system") {
           this.preference = stored;
         } else {
@@ -78,14 +71,12 @@ export const useThemeStore = defineStore("theme", {
       this.hydrated = true;
 
       // 監聽系統主題變更
-      window
-        .matchMedia("(prefers-color-scheme: dark)")
-        .addEventListener("change", (e) => {
-          if (this.preference === "system") {
-            this.resolved = e.matches ? "dark" : "light";
-            this.applyTheme();
-          }
-        });
+      window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (e) => {
+        if (this.preference === "system") {
+          this.resolved = e.matches ? "dark" : "light";
+          this.applyTheme();
+        }
+      });
     },
     persist() {
       if (typeof localStorage === "undefined") return;

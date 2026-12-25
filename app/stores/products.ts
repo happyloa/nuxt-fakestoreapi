@@ -23,8 +23,8 @@ export const useProductsStore = defineStore("products", {
   getters: {
     catalogLoaded: (state) => state.catalogAt > 0,
     productById: (state) => (id: number) =>
-      (isFresh(state.catalogAt) ? state.products.find((item) => item.id === id) : undefined)
-      ?? (isFresh(state.detailTimes[id] ?? 0) ? state.details[id] : undefined),
+      (isFresh(state.catalogAt) ? state.products.find((item) => item.id === id) : undefined) ??
+      (isFresh(state.detailTimes[id] ?? 0) ? state.details[id] : undefined),
     total: (state) => state.products.length,
     /** 各分類的商品數，key 為分類 id */
     categoryCounts: (state) =>
@@ -34,8 +34,7 @@ export const useProductsStore = defineStore("products", {
       }, {}),
     averagePrice: (state) =>
       state.products.length
-        ? state.products.reduce((sum, product) => sum + product.price, 0) /
-          state.products.length
+        ? state.products.reduce((sum, product) => sum + product.price, 0) / state.products.length
         : 0,
   },
   actions: {
@@ -58,7 +57,9 @@ export const useProductsStore = defineStore("products", {
     /** 只需要分類時使用，避免頁面 payload 夾帶整份商品。 */
     async loadCategories() {
       if (isFresh(this.categoriesAt)) return;
-      this.categories = (await request(this, () => $fetch<CatalogPayload>("/api/catalog"))).categories;
+      this.categories = (
+        await request(this, () => $fetch<CatalogPayload>("/api/catalog"))
+      ).categories;
       this.categoriesAt = Date.now();
     },
   },

@@ -38,14 +38,22 @@ if (import.meta.server) {
   // 503 讓搜尋引擎稍後再來；不用 502，Cloudflare 可能會換成它自己的錯誤頁。
   if (error.value) setResponseStatus(useRequestEvent()!, 503);
 } else {
-  watch(error, (failure) => {
-    if (failure?.statusCode === 404) showError({ ...notFound, fatal: true });
-  }, { immediate: true });
+  watch(
+    error,
+    (failure) => {
+      if (failure?.statusCode === 404) showError({ ...notFound, fatal: true });
+    },
+    { immediate: true },
+  );
 
   // 只在瀏覽器保留單獨載入的商品，避免 SSR 重複傳送同一份資料。
-  watch(product, (item) => {
-    if (item) productsStore.rememberProduct(item);
-  }, { immediate: true });
+  watch(
+    product,
+    (item) => {
+      if (item) productsStore.rememberProduct(item);
+    },
+    { immediate: true },
+  );
 }
 
 const errorMessage = computed(() => {
@@ -116,15 +124,9 @@ const addToCart = useAddToCart();
 
     <BaseAlert v-else-if="errorMessage" variant="error" class="space-y-3">
       <p>{{ errorMessage }}</p>
-      <BaseButton variant="outline" size="sm" @click="refresh()">{{
-        $t("ui.retry")
-      }}</BaseButton>
+      <BaseButton variant="outline" size="sm" @click="refresh()">{{ $t("ui.retry") }}</BaseButton>
     </BaseAlert>
 
-    <ProductDetail
-      v-else-if="product"
-      :product="product"
-      @add-to-cart="addToCart"
-    />
+    <ProductDetail v-else-if="product" :product="product" @add-to-cart="addToCart" />
   </div>
 </template>

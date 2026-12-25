@@ -14,10 +14,13 @@ const productForm = useTemplateRef<ComponentPublicInstance>("productForm");
 
 definePageMeta({ middleware: "auth" });
 
-const { error: categoriesError, refresh } = await useLazyAsyncData("product-form-categories", async () => {
-  await productsStore.loadCategories();
-  return true;
-});
+const { error: categoriesError, refresh } = await useLazyAsyncData(
+  "product-form-categories",
+  async () => {
+    await productsStore.loadCategories();
+    return true;
+  },
+);
 
 // Fake Store 只回傳示範結果、不會真正新增商品，因此不寫入商品目錄。
 const handleSubmit = async (payload: CreateProductPayload) => {
@@ -26,9 +29,7 @@ const handleSubmit = async (payload: CreateProductPayload) => {
   try {
     const created = await createProduct(payload);
     formKey.value += 1;
-    notifications.success(
-      t("notifications.productCreated", { title: created.title }),
-    );
+    notifications.success(t("notifications.productCreated", { title: created.title }));
     // 表單會重新建立，把焦點帶回第一個欄位，鍵盤使用者才不會回到頁首。
     await nextTick();
     productForm.value?.$el.querySelector("input")?.focus();

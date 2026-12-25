@@ -1,9 +1,10 @@
 import { get } from "node:http";
 import { test, expect } from "@playwright/test";
 
-const button = (page, name) => page.getByRole("button", { name, exact: typeof name === "string" }).first();
+const button = (page, name) =>
+  page.getByRole("button", { name, exact: typeof name === "string" }).first();
 const follow = (page, name) => page.getByRole("link", { name, exact: true }).first().click();
-const main = page => page.locator("main");
+const main = (page) => page.locator("main");
 async function openPage(page, path) {
   await page.goto(path, { waitUntil: "domcontentloaded" });
   // The theme switch is client-only. SSR buttons are visible before hydration.
@@ -14,20 +15,24 @@ async function login(page, target = "/account") {
   await openPage(page, "/login?redirect=" + target);
   await button(page, "登入").click();
   // The login URL also ends with the target (?redirect=...), so compare the path.
-  await expect(page).toHaveURL(url => url.pathname === target);
+  await expect(page).toHaveURL((url) => url.pathname === target);
 }
-const motionReady = page => expect(page.locator("html")).toHaveClass(/lenis/);
+const motionReady = (page) => expect(page.locator("html")).toHaveClass(/lenis/);
 test.beforeEach(async ({ page }) => {
   page.setDefaultTimeout(12_000);
   if (!process.env.E2E_LIVE) {
-    await page.route("https://fakestoreapi.com/**", route => route.fulfill({
-      contentType: "image/svg+xml", body: '<svg xmlns="http://www.w3.org/2000/svg"/>',
-    }));
+    await page.route("https://fakestoreapi.com/**", (route) =>
+      route.fulfill({
+        contentType: "image/svg+xml",
+        body: '<svg xmlns="http://www.w3.org/2000/svg"/>',
+      }),
+    );
   }
   const errors = [];
-  page.on("pageerror", error => errors.push(error.message));
-  page.on("console", message => {
-    if (/hydration.*mismatch|Content Security Policy/i.test(message.text())) errors.push(message.text());
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => {
+    if (/hydration.*mismatch|Content Security Policy/i.test(message.text()))
+      errors.push(message.text());
   });
   page.runtimeErrors = errors;
 });
@@ -38,21 +43,31 @@ test.afterEach(async ({ page }) => {
 test("catalog: stable filters, search, reset, sorting and cached detail", async ({ page }) => {
   await openPage(page, "/cart");
   const gate = Promise.withResolvers();
-  await page.route("**/api/catalog", async route => { await gate.promise; await route.continue(); });
+  await page.route("**/api/catalog", async (route) => {
+    await gate.promise;
+    await route.continue();
+  });
   await follow(page, "選購商品");
   const input = page.getByRole("searchbox");
   try {
-    await expect(main(page).locator('[aria-busy=true]')).toBeVisible();
+    await expect(main(page).locator("[aria-busy=true]")).toBeVisible();
     await expect(input).toBeVisible();
     await input.fill("no-match-999");
-  } finally { gate.resolve(); }
+  } finally {
+    gate.resolve();
+  }
   await button(page, "清除篩選").click();
   await page.getByLabel("排序方式").selectOption({ label: "價格由高到低" });
   await expect(page).toHaveURL(/sort=desc/);
   await input.fill("Fjallraven");
   const calls = [];
-  page.on("request", req => { if (/\/api\/(catalog|products\/1)$/.test(req.url())) calls.push(req.url()); });
-  await main(page).getByRole("link", { name: /Fjallraven/ }).last().click();
+  page.on("request", (req) => {
+    if (/\/api\/(catalog|products\/1)$/.test(req.url())) calls.push(req.url());
+  });
+  await main(page)
+    .getByRole("link", { name: /Fjallraven/ })
+    .last()
+    .click();
   await expect(button(page, "加入購物車")).toBeVisible();
   await follow(page, "返回商品列表");
   await expect(input).toBeVisible();
@@ -62,8 +77,9 @@ test("catalog: stable filters, search, reset, sorting and cached detail", async 
 test("member retry, cache reuse and logout invalidation", async ({ page }) => {
   await login(page);
   let hits = 0;
-  await page.route("**/api/playground/users", route => ++hits === 1
-    ? route.fulfill({ status: 502, json: {} }) : route.continue());
+  await page.route("**/api/playground/users", (route) =>
+    ++hits === 1 ? route.fulfill({ status: 502, json: {} }) : route.continue(),
+  );
   await follow(page, "會員列表");
   await button(page, "重新載入").click();
   await page.getByRole("searchbox").fill("mor_2314");
@@ -109,7 +125,9 @@ test("quantity floor, explicit removal, guest redirect, receipt and logout", asy
   await button(page, "登入").click();
   await button(page, "示範結帳").click();
   await expect(main(page)).toContainText("示範結帳收據");
-  const id = await main(page).getByText(/^#demo_/).innerText();
+  const id = await main(page)
+    .getByText(/^#demo_/)
+    .innerText();
   await follow(page, "我的帳號");
   await expect(main(page)).toContainText(id);
   await expect(main(page)).toContainText("109.95");
@@ -226,13 +244,18 @@ test("product query and demo cart CRUD", async ({ page }) => {
   const response = panel.getByLabel("回應預覽");
   await button(page, "送出請求").press("Tab");
   await expect(response).toBeFocused();
-  expect(await response.evaluate(field => [field.selectionStart, field.scrollTop])).toEqual([0, 0]);
+  expect(await response.evaluate((field) => [field.selectionStart, field.scrollTop])).toEqual([
+    0, 0,
+  ]);
   await page.getByRole("tab").nth(1).click();
   await button(page, "送出請求").click();
   await expect(panel).toContainText(/共取得 [0-9]+ 筆購物車資料/);
   await button(page, "建立資料").click();
   await expect(panel).toContainText(/購物車 #[0-9]+ 建立成功/);
-  for (const [action, result] of [["送出更新", "更新成功"], ["執行刪除", "已刪除"]]) {
+  for (const [action, result] of [
+    ["送出更新", "更新成功"],
+    ["執行刪除", "已刪除"],
+  ]) {
     const form = panel.locator("form").filter({ hasText: action });
     await form.getByLabel("購物車編號").fill("1");
     await button(page, action).click();
@@ -282,19 +305,29 @@ test("carts in two open tabs are kept in step", async ({ page, context }) => {
   await other.evaluate(() => {
     window.cartWrites = 0;
     const setItem = Storage.prototype.setItem;
-    Storage.prototype.setItem = function (...args) { window.cartWrites++; return setItem.apply(this, args); };
+    Storage.prototype.setItem = function (...args) {
+      window.cartWrites++;
+      return setItem.apply(this, args);
+    };
   });
-  await button(page, "加入購物車").evaluate(async add => {
-    for (let i = 0; i < 6; i++) { add.click(); await Promise.resolve(); }
+  await button(page, "加入購物車").evaluate(async (add) => {
+    for (let i = 0; i < 6; i++) {
+      add.click();
+      await Promise.resolve();
+    }
   });
   for (const tab of [page, other]) {
     await expect(tab.getByRole("link", { name: "購物車 8", exact: true }).first()).toBeVisible();
   }
   expect(await other.evaluate(() => window.cartWrites)).toBe(0);
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("storefront-cart-v1"))[0].quantity)).toBe(8);
+  expect(
+    await page.evaluate(() => JSON.parse(localStorage.getItem("storefront-cart-v1"))[0].quantity),
+  ).toBe(8);
 });
 
-test("content reveals on scroll and scrolling survives filters and navigation", async ({ page }) => {
+test("content reveals on scroll and scrolling survives filters and navigation", async ({
+  page,
+}) => {
   // Short enough that the only product card starts below the fold.
   await page.setViewportSize({ width: 1280, height: 600 });
   await openPage(page, "/");
@@ -308,7 +341,11 @@ test("content reveals on scroll and scrolling survives filters and navigation", 
   await page.getByRole("link", { name: /男裝/ }).first().click();
   await expect(page).toHaveURL(/category=/);
   await expect(page.locator("#catalog")).toBeInViewport();
-  await expect.poll(() => page.locator("#catalog").evaluate(el => Math.round(el.getBoundingClientRect().top))).toBe(80);
+  await expect
+    .poll(() =>
+      page.locator("#catalog").evaluate((el) => Math.round(el.getBoundingClientRect().top)),
+    )
+    .toBe(80);
   await expect(card).toHaveCSS("opacity", "1");
   await expect(card).not.toHaveAttribute("data-reveal");
 
@@ -322,13 +359,17 @@ test("content reveals on scroll and scrolling survives filters and navigation", 
   await expect(page.locator("canvas")).toHaveCount(0);
 });
 
-test("keys take over from wheel inertia, and removed sketches are freed", async ({ page, context }) => {
+test("keys take over from wheel inertia, and removed sketches are freed", async ({
+  page,
+  context,
+}) => {
   await openPage(page, "/");
   await motionReady(page);
   await page.mouse.move(600, 400);
   await page.mouse.wheel(0, 200);
   await page.keyboard.press("End");
-  const bottom = () => page.evaluate(() => Math.round(document.documentElement.scrollHeight - innerHeight - scrollY));
+  const bottom = () =>
+    page.evaluate(() => Math.round(document.documentElement.scrollHeight - innerHeight - scrollY));
   await expect.poll(bottom).toBeLessThan(2);
   await page.waitForTimeout(300);
   expect(await bottom()).toBeLessThan(2);
@@ -344,10 +385,15 @@ test("keys take over from wheel inertia, and removed sketches are freed", async 
   const devtools = await context.newCDPSession(page);
   const liveCanvases = async () => {
     await devtools.send("HeapProfiler.collectGarbage");
-    const { result } = await devtools.send("Runtime.evaluate", { expression: "HTMLCanvasElement.prototype" });
-    const { objects } = await devtools.send("Runtime.queryObjects", { prototypeObjectId: result.objectId });
+    const { result } = await devtools.send("Runtime.evaluate", {
+      expression: "HTMLCanvasElement.prototype",
+    });
+    const { objects } = await devtools.send("Runtime.queryObjects", {
+      prototypeObjectId: result.objectId,
+    });
     const { result: length } = await devtools.send("Runtime.callFunctionOn", {
-      objectId: objects.objectId, functionDeclaration: "function () { return this.length; }",
+      objectId: objects.objectId,
+      functionDeclaration: "function () { return this.length; }",
     });
     await devtools.send("Runtime.releaseObject", { objectId: objects.objectId });
     return length.value;
@@ -360,7 +406,7 @@ test("visitors who prefer reduced motion get no animation code", async ({ page }
   await page.setViewportSize({ width: 1280, height: 600 });
   const styles = [];
   let bytes = 0;
-  page.on("response", async response => {
+  page.on("response", async (response) => {
     if (response.url().endsWith(".css")) styles.push(response.url());
     if (response.url().endsWith(".js")) bytes = Math.max(bytes, (await response.body()).length);
   });
@@ -371,7 +417,7 @@ test("visitors who prefer reduced motion get no animation code", async ({ page }
   await expect(page.locator("html")).not.toHaveClass(/lenis/);
   // p5 is the largest chunk by far; the entry comes second.
   expect(bytes).toBeLessThan(400_000);
-  expect(styles.filter(url => url.includes("engine"))).toEqual([]);
+  expect(styles.filter((url) => url.includes("engine"))).toEqual([]);
   await page.getByRole("link", { name: "瀏覽全部商品" }).click();
   await expect(page.locator("#catalog")).toBeInViewport();
 });
@@ -392,12 +438,17 @@ test("a product page says so when the upstream is down", async ({ request }) => 
 
 test("the home page follows the visitor's language and stays Chinese for crawlers", async () => {
   // Node's fetch always adds Accept-Language, so use the plain HTTP client.
-  const visit = language => new Promise((resolve, reject) => {
-    get(new URL("/", test.info().project.use.baseURL), { headers: language ? { "Accept-Language": language } : {} }, response => {
-      response.resume();
-      resolve([response.statusCode, response.headers.location]);
-    }).on("error", reject);
-  });
+  const visit = (language) =>
+    new Promise((resolve, reject) => {
+      get(
+        new URL("/", test.info().project.use.baseURL),
+        { headers: language ? { "Accept-Language": language } : {} },
+        (response) => {
+          response.resume();
+          resolve([response.statusCode, response.headers.location]);
+        },
+      ).on("error", reject);
+    });
   expect(await visit()).toEqual([200, undefined]);
   expect(await visit("zh-TW")).toEqual([200, undefined]);
   expect(await visit("en-US")).toEqual([302, "/en"]);

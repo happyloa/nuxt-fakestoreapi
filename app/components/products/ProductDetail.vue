@@ -31,8 +31,9 @@ const categoryLabel = useCategoryLabel();
       <p
         class="meta flex justify-between gap-4 border-b border-rule pb-3 text-slate-500 dark:border-rule-dark dark:text-slate-400"
       >
-        <span>{{ catalogNumber(product.id) }}</span
-        ><span>{{ categoryLabel(product.category) }}</span>
+        <span>{{ catalogNumber(product.id) }}</span><span>{{
+          categoryLabel(product.category)
+        }}</span>
       </p>
       <!-- 商品資料來自英文的上游 API，標示語言讓螢幕閱讀器以英文朗讀。 -->
       <h1
@@ -44,20 +45,11 @@ const categoryLabel = useCategoryLabel();
       <p class="mt-6 text-3xl font-bold tabular-nums tracking-[-0.02em]">
         {{ $n(product.price, "currency") }}
       </p>
-      <p
-        lang="en"
-        class="mt-6 text-sm leading-7 text-slate-600 dark:text-slate-300"
-      >
+      <p lang="en" class="mt-6 text-sm leading-7 text-slate-600 dark:text-slate-300">
         {{ product.description }}
       </p>
-      <BaseButton
-        block
-        size="lg"
-        class="mt-8"
-        @click="$emit('add-to-cart', product)"
-        ><SiteIcon name="plus" class="h-4 w-4" />{{
-          $t("products.actions.addToCart")
-        }}</BaseButton
+      <BaseButton block size="lg" class="mt-8" @click="$emit('add-to-cart', product)"
+        ><SiteIcon name="plus" class="h-4 w-4" />{{ $t("products.actions.addToCart") }}</BaseButton
       >
       <p class="mt-3 text-xs leading-5 text-slate-500 dark:text-slate-400">
         {{ $t("cart.demoNotice") }}
@@ -66,7 +58,10 @@ const categoryLabel = useCategoryLabel();
         <div
           v-for="row in [
             { label: $t('products.details.specs.number'), value: catalogNumber(product.id) },
-            { label: $t('products.details.specs.category'), value: categoryLabel(product.category) },
+            {
+              label: $t('products.details.specs.category'),
+              value: categoryLabel(product.category),
+            },
             { label: $t('products.details.specs.rating'), value: `${product.rating.rate} / 5` },
             { label: $t('products.details.specs.reviews'), value: String(product.rating.count) },
           ]"

@@ -18,14 +18,18 @@ const accountLink = computed(() => ({
 }));
 // 加入商品時數量徽章彈一下；從瀏覽器還原購物車時不動。
 const badge = useTemplateRef<HTMLElement>("badge");
-watch(() => cart.count, (count, previous) => {
-  if (!cart.restored || count <= previous || !badge.value) return;
-  motionEngine()?.gsap.fromTo(
-    badge.value,
-    { scale: 1.45 },
-    { scale: 1, duration: 0.6, ease: "back.out(3)", overwrite: true, clearProps: "transform" },
-  );
-}, { flush: "post" });
+watch(
+  () => cart.count,
+  (count, previous) => {
+    if (!cart.restored || count <= previous || !badge.value) return;
+    motionEngine()?.gsap.fromTo(
+      badge.value,
+      { scale: 1.45 },
+      { scale: 1, duration: 0.6, ease: "back.out(3)", overwrite: true, clearProps: "transform" },
+    );
+  },
+  { flush: "post" },
+);
 const closeMenu = () => menu.value?.close();
 const openMenu = () => {
   menu.value?.showModal();
@@ -43,9 +47,7 @@ useHead(() => ({
   <header
     class="sticky top-0 z-40 border-b border-rule bg-paper dark:border-rule-dark dark:bg-slate-950"
   >
-    <div
-      class="mx-auto flex h-16 max-w-7xl items-center gap-6 px-5 sm:px-8 lg:px-10"
-    >
+    <div class="mx-auto flex h-16 max-w-7xl items-center gap-6 px-5 sm:px-8 lg:px-10">
       <NuxtLink
         :to="localePath('/')"
         class="mr-auto shrink-0 text-[17px] font-extrabold tracking-[-0.03em]"
@@ -73,10 +75,7 @@ useHead(() => ({
           class="hidden h-11 items-center px-2 text-slate-600 hover:text-slate-900 sm:flex dark:text-slate-300 dark:hover:text-paper"
           >{{ accountLink.name }}</NuxtLink
         >
-        <NuxtLink
-          :to="localePath('/cart')"
-          class="flex h-11 items-center gap-1.5 px-2"
-        >
+        <NuxtLink :to="localePath('/cart')" class="flex h-11 items-center gap-1.5 px-2">
           {{ t("navigation.cart") }}
           <span
             ref="badge"
@@ -111,8 +110,7 @@ useHead(() => ({
         <div
           class="flex h-16 items-center justify-between border-b border-rule dark:border-rule-dark"
         >
-          <span class="text-[17px] font-extrabold tracking-[-0.03em]"
-            >Storefront Lab</span
+          <span class="text-[17px] font-extrabold tracking-[-0.03em]">Storefront Lab</span
           ><button
             autofocus
             type="button"

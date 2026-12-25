@@ -34,13 +34,8 @@ export function requireText(value: unknown, maxLength = 500): string {
   return normalized;
 }
 
-function requireNumber(
-  value: unknown,
-  minimum: number,
-  maximum: number,
-): number {
-  const normalized =
-    typeof value === "string" && value.trim() !== "" ? Number(value) : value;
+function requireNumber(value: unknown, minimum: number, maximum: number): number {
+  const normalized = typeof value === "string" && value.trim() !== "" ? Number(value) : value;
 
   if (
     typeof normalized !== "number" ||
@@ -54,11 +49,7 @@ function requireNumber(
   return normalized;
 }
 
-function requireInteger(
-  value: unknown,
-  minimum: number,
-  maximum: number,
-): number {
+function requireInteger(value: unknown, minimum: number, maximum: number): number {
   const normalized = requireNumber(value, minimum, maximum);
   if (!Number.isSafeInteger(normalized)) throw upstreamResponseError();
   return normalized;

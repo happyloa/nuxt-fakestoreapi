@@ -3,7 +3,9 @@
 // 節省流量時，才在瀏覽器閒置後載入 p5，換成會隨游標變化的版本。
 const host = useTemplateRef<HTMLElement>("host");
 const isLive = ref(false);
-const reducedMotion = import.meta.client ? matchMedia("(prefers-reduced-motion: reduce)") : undefined;
+const reducedMotion = import.meta.client
+  ? matchMedia("(prefers-reduced-motion: reduce)")
+  : undefined;
 let dispose: (() => void) | undefined;
 let stopped = false;
 

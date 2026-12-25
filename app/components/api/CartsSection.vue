@@ -9,11 +9,7 @@ import {
   updateCart,
 } from "~/services/fakestore/carts";
 import type { UpdateMethod } from "~/services/fakestore/client";
-import type {
-  Cart,
-  CreateCartPayload,
-  UpdateCartPayload,
-} from "#shared/types/fakestore";
+import type { Cart, CreateCartPayload, UpdateCartPayload } from "#shared/types/fakestore";
 
 const { t } = useI18n();
 const notifications = useNotificationsStore();
@@ -102,29 +98,34 @@ const runDelete = () => {
         :state="query.state"
         :action="$t('api.actions.runQuery')"
         :result-label="$t('api.results.preview')"
-        @submit="runQuery">
+        @submit="runQuery"
+      >
         <div class="grid gap-4 sm:grid-cols-2">
           <BaseInput
             v-model.number="queryForm.limit"
             type="number"
             min="1"
             max="20"
-            :label="$t('api.fields.limit')" />
+            :label="$t('api.fields.limit')"
+          />
           <BaseSelect
             v-model="queryForm.sort"
             :label="$t('api.fields.sort')"
             :options="[
               { label: $t('api.fields.sortAsc'), value: 'asc' },
               { label: $t('api.fields.sortDesc'), value: 'desc' },
-            ]" />
+            ]"
+          />
           <BaseInput
             v-model="queryForm.startDate"
             type="date"
-            :label="$t('api.carts.fields.startDate')" />
+            :label="$t('api.carts.fields.startDate')"
+          />
           <BaseInput
             v-model="queryForm.endDate"
             type="date"
-            :label="$t('api.carts.fields.endDate')" />
+            :label="$t('api.carts.fields.endDate')"
+          />
         </div>
       </ApiOperationCard>
 
@@ -133,13 +134,15 @@ const runDelete = () => {
         :description="$t('api.carts.singleDescription')"
         :state="byId.state"
         :action="$t('api.actions.fetch')"
-        @submit="runById">
+        @submit="runById"
+      >
         <BaseInput
           v-model="byIdForm.id"
           type="number"
           min="1"
           :label="$t('api.fields.cartId')"
-          required />
+          required
+        />
       </ApiOperationCard>
 
       <ApiOperationCard
@@ -147,13 +150,15 @@ const runDelete = () => {
         :description="$t('api.carts.userDescription')"
         :state="byUser.state"
         :action="$t('api.actions.fetch')"
-        @submit="runByUser">
+        @submit="runByUser"
+      >
         <BaseInput
           v-model="byUserForm.userId"
           type="number"
           min="1"
           :label="$t('api.fields.userId')"
-          required />
+          required
+        />
       </ApiOperationCard>
 
       <ApiOperationCard
@@ -161,11 +166,9 @@ const runDelete = () => {
         :description="$t('api.carts.createDescription')"
         :state="create.state"
         :action="$t('api.actions.create')"
-        @submit="runCreate">
-        <BaseTextarea
-          v-model="createPayload"
-          :label="$t('api.fields.payload')"
-          :rows="8" />
+        @submit="runCreate"
+      >
+        <BaseTextarea v-model="createPayload" :label="$t('api.fields.payload')" :rows="8" />
       </ApiOperationCard>
 
       <ApiOperationCard
@@ -173,12 +176,14 @@ const runDelete = () => {
         :description="$t('api.carts.updateDescription')"
         :state="update.state"
         :action="$t('api.actions.update')"
-        @submit="runUpdate">
+        @submit="runUpdate"
+      >
         <ApiUpdateFields
           v-model:id="updateForm.id"
           v-model:method="updateForm.method"
           v-model:payload="updateForm.payload"
-          :id-label="$t('api.fields.cartId')" />
+          :id-label="$t('api.fields.cartId')"
+        />
       </ApiOperationCard>
 
       <ApiOperationCard
@@ -187,13 +192,15 @@ const runDelete = () => {
         :state="remove.state"
         :action="$t('api.actions.delete')"
         destructive
-        @submit="runDelete">
+        @submit="runDelete"
+      >
         <BaseInput
           v-model="deleteForm.id"
           type="number"
           min="1"
           :label="$t('api.fields.cartId')"
-          required />
+          required
+        />
       </ApiOperationCard>
     </div>
   </section>

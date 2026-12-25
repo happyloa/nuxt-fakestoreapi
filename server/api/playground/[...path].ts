@@ -22,10 +22,11 @@ export default defineEventHandler(async (event): Promise<unknown> => {
   }
   const query = getQuery(event);
   for (const [key, value] of Object.entries(query)) {
-    const valid = typeof value === "string" && (
-      (key === "limit" && /^[1-9]\d?$/.test(value))
-      || (key === "sort" && ["asc", "desc"].includes(value))
-      || (["startDate", "endDate"].includes(key) && /^\d{4}-\d{2}-\d{2}$/.test(value)));
+    const valid =
+      typeof value === "string" &&
+      ((key === "limit" && /^[1-9]\d?$/.test(value)) ||
+        (key === "sort" && ["asc", "desc"].includes(value)) ||
+        (["startDate", "endDate"].includes(key) && /^\d{4}-\d{2}-\d{2}$/.test(value)));
     if (!valid) throw createError({ statusCode: 400, statusMessage: "Invalid query" });
   }
   let body: Record<string, unknown> | undefined;
@@ -40,10 +41,17 @@ export default defineEventHandler(async (event): Promise<unknown> => {
   try {
     result = await $fetch<unknown>(`${getFakeStoreBaseUrl(event)}/${toUpstreamPath(segments)}`, {
       ...UPSTREAM_FETCH_OPTIONS,
-      method: method as "GET" | "POST" | "PUT" | "PATCH" | "DELETE", query, body, timeout: 8000, retry: 0,
+      method: method as "GET" | "POST" | "PUT" | "PATCH" | "DELETE",
+      query,
+      body,
+      timeout: 8000,
+      retry: 0,
     });
   } catch {
-    throw createError({ statusCode: 502, statusMessage: "The demo service is temporarily unavailable" });
+    throw createError({
+      statusCode: 502,
+      statusMessage: "The demo service is temporarily unavailable",
+    });
   }
   // Fake Store answers unknown ids with an empty body.
   if (result === null) throw createError({ statusCode: 404, statusMessage: "Not found" });

@@ -33,20 +33,23 @@ function createReveal(): Directive<HTMLElement> {
   };
 
   const observe = (el: HTMLElement) => {
-    observer ??= new IntersectionObserver((entries) => {
-      const arrived: HTMLElement[] = [];
-      for (const { target, isIntersecting, boundingClientRect } of entries) {
-        const el = target as HTMLElement;
-        if (el.dataset.reveal === undefined) {
-          // First report after hydration: hide only what is still below.
-          if (boundingClientRect.top >= window.innerHeight) hide(el);
-          else observer?.unobserve(el);
-        } else if (isIntersecting) {
-          arrived.push(el);
+    observer ??= new IntersectionObserver(
+      (entries) => {
+        const arrived: HTMLElement[] = [];
+        for (const { target, isIntersecting, boundingClientRect } of entries) {
+          const el = target as HTMLElement;
+          if (el.dataset.reveal === undefined) {
+            // First report after hydration: hide only what is still below.
+            if (boundingClientRect.top >= window.innerHeight) hide(el);
+            else observer?.unobserve(el);
+          } else if (isIntersecting) {
+            arrived.push(el);
+          }
         }
-      }
-      if (arrived.length) show(arrived);
-    }, { rootMargin: "0px 0px -6% 0px" });
+        if (arrived.length) show(arrived);
+      },
+      { rootMargin: "0px 0px -6% 0px" },
+    );
     observer.observe(el);
   };
 
@@ -87,9 +90,11 @@ export default defineNuxtPlugin((nuxtApp) => {
     if (!leavingPage || !lenis) return;
     leavingPage = false;
     lenis.stop();
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      lenis.resize();
-      lenis.start();
-    }));
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        lenis.resize();
+        lenis.start();
+      }),
+    );
   });
 });

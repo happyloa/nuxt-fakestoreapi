@@ -15,7 +15,9 @@ export const useCartStore = defineStore("cart", {
     restored: false,
   }),
   getters: {
-    total: (state) => state.items.reduce((sum, item) => sum + Math.round(item.price * 100) * item.quantity, 0) / 100,
+    total: (state) =>
+      state.items.reduce((sum, item) => sum + Math.round(item.price * 100) * item.quantity, 0) /
+      100,
     count: (state) => state.items.reduce((sum, item) => sum + item.quantity, 0),
   },
   actions: {
@@ -81,7 +83,9 @@ export const useCartStore = defineStore("cart", {
         const snapshot = this.items.map((item) => ({ ...item }));
         const order = await $fetch<DemoOrder>("/api/demo/orders", {
           method: "POST",
-          body: { lines: snapshot.map((item) => ({ productId: item.id, quantity: item.quantity })) },
+          body: {
+            lines: snapshot.map((item) => ({ productId: item.id, quantity: item.quantity })),
+          },
         });
         if (generation !== this.checkoutGeneration) return null;
         this.receipt = { id: order.id, userId: order.userId, items: snapshot, total };

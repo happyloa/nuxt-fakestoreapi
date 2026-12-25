@@ -12,8 +12,13 @@ test("a standalone product is cached by ID until the full catalog arrives", asyn
 
   const request = Promise.withResolvers();
   let calls = 0;
-  globalThis.$fetch = () => { calls++; return request.promise; };
-  t.after(() => { delete globalThis.$fetch; });
+  globalThis.$fetch = () => {
+    calls++;
+    return request.promise;
+  };
+  t.after(() => {
+    delete globalThis.$fetch;
+  });
   const loading = Promise.all([store.loadCatalog(), store.loadCatalog(), store.loadCategories()]);
   assert.equal(store.catalogLoaded, false);
   request.resolve({ products: [{ id: 2, title: "Current" }], categories: [] });
@@ -39,7 +44,9 @@ test("an error can be retried and a successful empty list is cached", async (t) 
     return path === "/users" ? [] : { products: [], categories: [] };
   };
   globalThis.$fetch = Object.assign(request, { create: () => request });
-  t.after(() => { delete globalThis.$fetch; });
+  t.after(() => {
+    delete globalThis.$fetch;
+  });
   const { useUsersStore } = await import("../app/stores/users.ts");
   const catalog = useProductsStore(createPinia());
   const users = useUsersStore(createPinia());

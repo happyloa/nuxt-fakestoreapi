@@ -13,11 +13,7 @@ defineEmits<{ reset: [] }>();
 <template>
   <section class="border-b border-rule px-2 py-20 text-center dark:border-rule-dark">
     <h3 class="text-2xl font-extrabold tracking-heading">
-      {{
-        hasActiveFilters
-          ? $t("products.empty.noResults.title")
-          : $t("products.empty.title")
-      }}
+      {{ hasActiveFilters ? $t("products.empty.noResults.title") : $t("products.empty.title") }}
     </h3>
     <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">
       {{
@@ -26,12 +22,7 @@ defineEmits<{ reset: [] }>();
           : $t("products.empty.description")
       }}
     </p>
-    <BaseButton
-      v-if="hasActiveFilters"
-      variant="outline"
-      class="mt-6"
-      @click="$emit('reset')"
-    >
+    <BaseButton v-if="hasActiveFilters" variant="outline" class="mt-6" @click="$emit('reset')">
       {{ $t("products.empty.noResults.cta") }}
     </BaseButton>
   </section>

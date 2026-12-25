@@ -27,7 +27,8 @@ export const useAuthStore = defineStore("auth", () => {
     loginError.value = "";
     try {
       const session = await $fetch<SessionResponse>("/api/auth/session", {
-        method: "POST", body: { username, password },
+        method: "POST",
+        body: { username, password },
       });
       user.value = session.authenticated ? session.user : null;
       initialized.value = true;
@@ -36,7 +37,9 @@ export const useAuthStore = defineStore("auth", () => {
       const status = (error as { statusCode?: number } | null)?.statusCode;
       loginError.value = status === 401 ? "errors.login" : "errors.loginUnavailable";
       return false;
-    } finally { loading.value = false; }
+    } finally {
+      loading.value = false;
+    }
   };
   const clearSession = () => {
     user.value = null;
@@ -47,5 +50,15 @@ export const useAuthStore = defineStore("auth", () => {
     clearSession();
     useCartStore().reset();
   };
-  return { user, loading, loginError, initialized, isAuthenticated, fetchUser, loginUser, logoutUser, clearSession };
+  return {
+    user,
+    loading,
+    loginError,
+    initialized,
+    isAuthenticated,
+    fetchUser,
+    loginUser,
+    logoutUser,
+    clearSession,
+  };
 });

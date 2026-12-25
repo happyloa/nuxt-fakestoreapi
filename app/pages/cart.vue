@@ -67,13 +67,13 @@ usePageSeo(() => ({
         class="mb-0!"
         :level="1"
         :title="$t('cart.title')"
-        :description="$t('cart.subtitle')" />
+        :description="$t('cart.subtitle')"
+      />
       <BackLink :to="localePath('/')">{{ $t("cart.continueShopping") }}</BackLink>
     </div>
 
     <BaseAlert v-if="!authStore.isAuthenticated" variant="info">
-      <div
-        class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <span>{{ $t("cart.loginPrompt") }}</span>
         <BaseButton :to="localePath('/login')" size="sm" class="shrink-0">
           {{ $t("navigation.login") }}
@@ -91,13 +91,10 @@ usePageSeo(() => ({
     </BaseCard>
     <div
       v-else
-      class="grid gap-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-start lg:gap-16">
+      class="grid gap-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-start lg:gap-16"
+    >
       <section aria-labelledby="cart-items-heading">
-        <h2
-          id="cart-items-heading"
-          ref="itemsHeading"
-          tabindex="-1"
-          class="sr-only">
+        <h2 id="cart-items-heading" ref="itemsHeading" tabindex="-1" class="sr-only">
           {{ $t("cart.itemsHeading") }}
         </h2>
         <CartItemsList
@@ -105,10 +102,12 @@ usePageSeo(() => ({
           :loading="cartStore.loading || !cartStore.restored"
           @increment="cartStore.increment"
           @decrement="cartStore.decrement"
-          @remove="handleRemove" />
+          @remove="handleRemove"
+        />
         <p
           v-if="cartStore.restored && !cartStore.items.length && !cartStore.loading"
-          class="border-y border-rule py-16 text-center text-sm text-slate-600 dark:border-rule-dark dark:text-slate-300">
+          class="border-y border-rule py-16 text-center text-sm text-slate-600 dark:border-rule-dark dark:text-slate-300"
+        >
           {{ $t("cart.empty") }}
         </p>
       </section>
@@ -117,7 +116,8 @@ usePageSeo(() => ({
         :item-count="cartStore.count"
         :loading="cartStore.loading"
         @clear="handleClear"
-        @checkout="handleCheckout" />
+        @checkout="handleCheckout"
+      />
     </div>
   </section>
 </template>

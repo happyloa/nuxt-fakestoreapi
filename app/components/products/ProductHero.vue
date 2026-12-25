@@ -7,9 +7,7 @@ defineProps<{ loading: boolean }>();
 const store = useProductsStore();
 const localePath = useLocalePath();
 const categoryLabel = useCategoryLabel();
-const featured = computed(() =>
-  store.products.find((product) => product.id === 1),
-);
+const featured = computed(() => store.products.find((product) => product.id === 1));
 
 // 底板內的商品照隨捲動慢慢下移，與網點底板產生前後層次。
 const plate = useTemplateRef<HTMLElement>("plate");
@@ -38,8 +36,8 @@ const scrollToCatalog = () => {
       <span>{{ $t("products.hero.badge") }}</span>
       <BaseSkeleton v-if="loading" class="h-4 w-60 max-w-full" />
       <span v-else-if="store.total" class="tabular-nums">
-        {{ store.total }} {{ $t("products.stats.totalProducts") }} /
-        {{ store.categories.length }} {{ $t("products.stats.categories") }} /
+        {{ store.total }} {{ $t("products.stats.totalProducts") }} / {{ store.categories.length }}
+        {{ $t("products.stats.categories") }} /
         {{ $n(store.averagePrice, "currency") }}
         {{ $t("products.stats.averagePrice") }}
       </span>
@@ -53,15 +51,10 @@ const scrollToCatalog = () => {
     <div class="mt-10 grid gap-12 lg:mt-14 lg:grid-cols-12 lg:gap-10">
       <div class="flex min-w-0 flex-col gap-10 lg:col-span-4">
         <div class="space-y-7">
-          <p
-            class="max-w-sm text-base leading-7 text-slate-600 dark:text-slate-300"
-          >
+          <p class="max-w-sm text-base leading-7 text-slate-600 dark:text-slate-300">
             {{ $t("products.hero.subtitle") }}
           </p>
-          <a
-            href="#catalog"
-            :class="UNDERLINE_LINK_CLASS"
-            @click.prevent="scrollToCatalog"
+          <a href="#catalog" :class="UNDERLINE_LINK_CLASS" @click.prevent="scrollToCatalog"
             >{{ $t("products.hero.ctaPrimary")
             }}<SiteIcon
               name="arrow"
@@ -91,9 +84,9 @@ const scrollToCatalog = () => {
                 class="group flex min-h-11 items-center gap-3 text-sm font-semibold hover:text-brand dark:hover:text-brand-light"
                 @click="scrollToCatalog"
                 ><span class="flex-1">{{ categoryLabel(category) }}</span
-                ><span class="font-mono text-[11px] text-slate-500 tabular-nums dark:text-slate-400">{{
-                  store.categoryCounts[category] ?? 0
-                }}</span
+                ><span
+                  class="font-mono text-[11px] text-slate-500 tabular-nums dark:text-slate-400"
+                  >{{ store.categoryCounts[category] ?? 0 }}</span
                 ><SiteIcon
                   name="arrow"
                   class="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
@@ -132,15 +125,10 @@ const scrollToCatalog = () => {
           class="flex items-baseline gap-4 border-b border-rule py-3 text-sm dark:border-rule-dark"
         >
           <span class="meta shrink-0 text-slate-500 dark:text-slate-400"
-            >{{ $t("products.hero.featured") }} /
-            {{ catalogNumber(featured.id) }}</span
+            >{{ $t("products.hero.featured") }} / {{ catalogNumber(featured.id) }}</span
           >
-          <span lang="en" class="min-w-0 flex-1 truncate font-semibold">{{
-            featured.title
-          }}</span>
-          <span class="shrink-0 font-bold tabular-nums">{{
-            $n(featured.price, "currency")
-          }}</span>
+          <span lang="en" class="min-w-0 flex-1 truncate font-semibold">{{ featured.title }}</span>
+          <span class="shrink-0 font-bold tabular-nums">{{ $n(featured.price, "currency") }}</span>
         </figcaption>
       </figure>
     </div>

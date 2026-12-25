@@ -25,9 +25,7 @@ const linkClass =
   <footer class="mt-24 border-t border-rule dark:border-rule-dark">
     <div class="@container mx-auto max-w-7xl overflow-hidden px-5 pt-12 sm:px-8 lg:px-10">
       <div class="grid gap-10 sm:grid-cols-[1fr_auto_auto] sm:gap-16">
-        <p
-          class="max-w-sm text-sm leading-6 text-slate-600 dark:text-slate-400"
-        >
+        <p class="max-w-sm text-sm leading-6 text-slate-600 dark:text-slate-400">
           {{ $t("footer.description") }}
         </p>
         <div>
@@ -93,7 +91,9 @@ const linkClass =
         class="mt-14 select-none overflow-y-clip print:*:transform-none! pt-[0.05em] whitespace-pre text-[calc(100cqw/6.4)] font-extrabold leading-[0.8] tracking-[-0.06em] text-slate-900 dark:text-paper"
         aria-hidden="true"
       >
-        <span v-for="(letter, index) in 'Storefront Lab'" :key="index" class="inline-block">{{ letter }}</span>
+        <span v-for="(letter, index) in 'Storefront Lab'" :key="index" class="inline-block">{{
+          letter
+        }}</span>
       </p>
       <div
         class="meta mt-6 flex flex-col gap-1 border-t border-rule py-5 text-slate-500 sm:flex-row sm:justify-between dark:border-rule-dark dark:text-slate-400"

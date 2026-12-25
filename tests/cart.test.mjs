@@ -6,18 +6,35 @@ import { computed, ref } from "vue";
 import { useCartStore } from "../app/stores/cart.ts";
 import { useAuthStore } from "../app/stores/auth.ts";
 
-const product = (id) => ({ id, title: `Product ${id}`, price: 12.34, image: `https://example.com/${id}.png` });
+const product = (id) => ({
+  id,
+  title: `Product ${id}`,
+  price: 12.34,
+  image: `https://example.com/${id}.png`,
+});
 const deferred = () => {
   let resolve, reject;
-  const promise = new Promise((ok, fail) => { resolve = ok; reject = fail; });
+  const promise = new Promise((ok, fail) => {
+    resolve = ok;
+    reject = fail;
+  });
   return { promise, resolve, reject };
 };
 
 function createStores(t, fetch) {
   const pinia = createPinia();
   setActivePinia(pinia);
-  const globals = { ref, computed, useRequestFetch: () => fetch, useCartStore, useUsersStore: () => ({ $reset() {} }), $fetch: fetch };
-  const previous = Object.fromEntries(Object.keys(globals).map((key) => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
+  const globals = {
+    ref,
+    computed,
+    useRequestFetch: () => fetch,
+    useCartStore,
+    useUsersStore: () => ({ $reset() {} }),
+    $fetch: fetch,
+  };
+  const previous = Object.fromEntries(
+    Object.keys(globals).map((key) => [key, Object.getOwnPropertyDescriptor(globalThis, key)]),
+  );
   Object.assign(globalThis, globals);
   t.after(() => {
     disposePinia(pinia);
@@ -33,7 +50,10 @@ function createStores(t, fetch) {
 test("checkout succeeds normally and ordinary clear stays blocked while pending", async (t) => {
   const request = deferred();
   let input;
-  const { cart } = createStores(t, (url, options) => { input = { url, options }; return request.promise; });
+  const { cart } = createStores(t, (url, options) => {
+    input = { url, options };
+    return request.promise;
+  });
   cart.addItem(product(1));
   const pending = cart.checkout();
   cart.clear();
@@ -52,7 +72,9 @@ test("checkout succeeds normally and ordinary clear stays blocked while pending"
 
 test("current checkout failure preserves cart and rejects for the page's error handler", async (t) => {
   const error = new Error("checkout failed");
-  const { cart } = createStores(t, async () => { throw error; });
+  const { cart } = createStores(t, async () => {
+    throw error;
+  });
   cart.addItem(product(1));
   await assert.rejects(cart.checkout(), (received) => received === error);
   assert.deepEqual(cart.items, [{ ...product(1), quantity: 1 }]);
@@ -73,7 +95,12 @@ for (const outcome of ["success", "failure"]) {
       });
       auth.user = { id: 1, username: "previous-user" };
       cart.addItem(product(1));
-      cart.receipt = { id: "previous", userId: 1, items: [{ ...product(3), quantity: 1 }], total: 12.34 };
+      cart.receipt = {
+        id: "previous",
+        userId: 1,
+        items: [{ ...product(3), quantity: 1 }],
+        total: 12.34,
+      };
       const oldCheckout = cart.checkout();
       await auth.logoutUser();
       assert.equal(auth.isAuthenticated, false);
@@ -127,15 +154,21 @@ test("addItem enforces the 99-quantity and 50-line limits and refuses changes du
 test("restored cart data is bounded, deduplicated and stripped of unknown fields", (t) => {
   const { cart } = createStores(t, async () => null);
   const valid = { ...product(1), quantity: 2 };
-  cart.restore(JSON.stringify([
-    { ...valid, extra: "dropped" },
-    { ...valid, quantity: 5 },
-    { ...product(2), image: "javascript:alert(1)", quantity: 1 },
-    { ...product(3), quantity: 100 },
-  ]));
+  cart.restore(
+    JSON.stringify([
+      { ...valid, extra: "dropped" },
+      { ...valid, quantity: 5 },
+      { ...product(2), image: "javascript:alert(1)", quantity: 1 },
+      { ...product(3), quantity: 100 },
+    ]),
+  );
   assert.deepEqual(cart.items, [valid]);
   cart.items = [];
-  cart.restore(JSON.stringify(Array.from({ length: 51 }, (_, index) => ({ ...product(index + 1), quantity: 1 }))));
+  cart.restore(
+    JSON.stringify(
+      Array.from({ length: 51 }, (_, index) => ({ ...product(index + 1), quantity: 1 })),
+    ),
+  );
   assert.deepEqual(cart.items, []);
   cart.restore("not json");
   assert.deepEqual(cart.items, []);
@@ -145,9 +178,21 @@ test("items added before the stored cart is read are kept", (t) => {
   const { cart } = createStores(t, async () => null);
   cart.addItem(product(2));
   cart.addItem(product(3));
-  cart.restore(JSON.stringify([{ ...product(1), quantity: 4 }, { ...product(2), quantity: 7 }]));
+  cart.restore(
+    JSON.stringify([
+      { ...product(1), quantity: 4 },
+      { ...product(2), quantity: 7 },
+    ]),
+  );
   // Stored lines win for duplicates; new lines are appended.
-  assert.deepEqual(cart.items.map(({ id, quantity }) => [id, quantity]), [[1, 4], [2, 7], [3, 1]]);
+  assert.deepEqual(
+    cart.items.map(({ id, quantity }) => [id, quantity]),
+    [
+      [1, 4],
+      [2, 7],
+      [3, 1],
+    ],
+  );
 });
 
 test("changes from another tab replace the cart and end the completed banner only when it has items", async (t) => {
@@ -185,8 +230,13 @@ test("the receipt keeps the submitted quantities, prices and total until logout"
   await cart.checkout();
   cart.addItem({ ...product(1), price: 99 });
   assert.deepEqual(cart.receipt, {
-    id: "demo_42", userId: 2, total: 24.78,
-    items: [{ ...product(1), quantity: 2 }, { ...product(2), price: 0.1, quantity: 1 }],
+    id: "demo_42",
+    userId: 2,
+    total: 24.78,
+    items: [
+      { ...product(1), quantity: 2 },
+      { ...product(2), price: 0.1, quantity: 1 },
+    ],
   });
   cart.reset();
   assert.equal(cart.receipt, null);

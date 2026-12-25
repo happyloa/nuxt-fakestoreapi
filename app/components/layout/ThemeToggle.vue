@@ -15,8 +15,6 @@ const isDark = computed(() => theme.resolved === "dark");
     >
       <SiteIcon :name="isDark ? 'sun' : 'moon'" class="h-5 w-5" />
     </button>
-    <template #fallback
-      ><span class="block h-11 w-11" aria-hidden="true"
-    /></template>
+    <template #fallback><span class="block h-11 w-11" aria-hidden="true" /></template>
   </ClientOnly>
 </template>

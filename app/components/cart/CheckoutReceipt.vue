@@ -9,10 +9,7 @@ defineProps<{ receipt: CartReceipt }>();
     <p class="wrap-anywhere text-sm">
       {{ $t("cart.orderNumber") }} <span class="font-mono">#{{ receipt.id }}</span>
     </p>
-    <ul
-      role="list"
-      class="divide-y divide-rule dark:divide-rule-dark"
-    >
+    <ul role="list" class="divide-y divide-rule dark:divide-rule-dark">
       <li
         v-for="item in receipt.items"
         :key="item.id"
@@ -36,11 +33,13 @@ defineProps<{ receipt: CartReceipt }>();
           </p>
         </div>
         <span class="col-start-2 text-sm font-bold tabular-nums sm:col-start-auto">{{
-          $n(Math.round(item.price * 100) * item.quantity / 100, "currency")
+          $n((Math.round(item.price * 100) * item.quantity) / 100, "currency")
         }}</span>
       </li>
     </ul>
-    <p class="border-t border-rule pt-4 text-right text-xl font-bold tabular-nums dark:border-rule-dark">
+    <p
+      class="border-t border-rule pt-4 text-right text-xl font-bold tabular-nums dark:border-rule-dark"
+    >
       {{ $t("cart.summary.total", { total: $n(receipt.total, "currency") }) }}
     </p>
   </div>

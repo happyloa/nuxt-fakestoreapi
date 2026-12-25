@@ -19,9 +19,13 @@ gsap.ticker.lagSmoothing(0);
 // Lenis ignores native scrolling while it animates, which would undo a key
 // press, a focus change or a scrollbar drag. Let any other input take over.
 for (const type of ["keydown", "focusin", "pointerdown"]) {
-  window.addEventListener(type, () => {
-    if (lenis.isScrolling === "smooth") lenis.reset();
-  }, { capture: true });
+  window.addEventListener(
+    type,
+    () => {
+      if (lenis.isScrolling === "smooth") lenis.reset();
+    },
+    { capture: true },
+  );
 }
 
 export { gsap, lenis };

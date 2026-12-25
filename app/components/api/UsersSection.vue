@@ -8,11 +8,7 @@ import {
   updateUser,
 } from "~/services/fakestore/users";
 import type { UpdateMethod } from "~/services/fakestore/client";
-import type {
-  CreateUserPayload,
-  UpdateUserPayload,
-  User,
-} from "#shared/types/fakestore";
+import type { CreateUserPayload, UpdateUserPayload, User } from "#shared/types/fakestore";
 
 const { t } = useI18n();
 const notifications = useNotificationsStore();
@@ -45,8 +41,7 @@ const create = useApiOperation<Pick<User, "id">>();
 const runCreate = () =>
   create.runWithJson<CreateUserPayload>(createPayload.value, createUser, {
     success: (user) => t("api.users.createSuccess", { id: user.id }),
-    onSuccess: (user) =>
-      notifications.success(t("api.users.createSuccess", { id: user.id })),
+    onSuccess: (user) => notifications.success(t("api.users.createSuccess", { id: user.id })),
   });
 
 const queryForm = reactive({ limit: 5, sort: "desc" as "asc" | "desc" });
@@ -94,13 +89,15 @@ const runDelete = () => {
         :description="$t('api.users.singleDescription')"
         :state="byId.state"
         :action="$t('api.actions.fetch')"
-        @submit="runById">
+        @submit="runById"
+      >
         <BaseInput
           v-model="byIdForm.id"
           type="number"
           min="1"
           :label="$t('api.fields.userId')"
-          required />
+          required
+        />
       </ApiOperationCard>
 
       <ApiOperationCard
@@ -108,11 +105,9 @@ const runDelete = () => {
         :description="$t('api.users.createDescription')"
         :state="create.state"
         :action="$t('api.actions.create')"
-        @submit="runCreate">
-        <BaseTextarea
-          v-model="createPayload"
-          :label="$t('api.fields.payload')"
-          :rows="8" />
+        @submit="runCreate"
+      >
+        <BaseTextarea v-model="createPayload" :label="$t('api.fields.payload')" :rows="8" />
       </ApiOperationCard>
 
       <ApiOperationCard
@@ -121,7 +116,8 @@ const runDelete = () => {
         :state="query.state"
         :action="$t('api.actions.runQuery')"
         :result-label="$t('api.results.preview')"
-        @submit="runQuery">
+        @submit="runQuery"
+      >
         <div class="grid gap-4 sm:grid-cols-2">
           <BaseInput
             v-model.number="queryForm.limit"
@@ -129,14 +125,16 @@ const runDelete = () => {
             min="1"
             max="20"
             :label="$t('api.fields.limit')"
-            required />
+            required
+          />
           <BaseSelect
             v-model="queryForm.sort"
             :label="$t('api.fields.sort')"
             :options="[
               { label: $t('api.fields.sortAsc'), value: 'asc' },
               { label: $t('api.fields.sortDesc'), value: 'desc' },
-            ]" />
+            ]"
+          />
         </div>
       </ApiOperationCard>
 
@@ -145,12 +143,14 @@ const runDelete = () => {
         :description="$t('api.users.updateDescription')"
         :state="update.state"
         :action="$t('api.actions.update')"
-        @submit="runUpdate">
+        @submit="runUpdate"
+      >
         <ApiUpdateFields
           v-model:id="updateForm.id"
           v-model:method="updateForm.method"
           v-model:payload="updateForm.payload"
-          :id-label="$t('api.fields.userId')" />
+          :id-label="$t('api.fields.userId')"
+        />
       </ApiOperationCard>
 
       <ApiOperationCard
@@ -159,13 +159,15 @@ const runDelete = () => {
         :state="remove.state"
         :action="$t('api.actions.delete')"
         destructive
-        @submit="runDelete">
+        @submit="runDelete"
+      >
         <BaseInput
           v-model="deleteForm.id"
           type="number"
           min="1"
           :label="$t('api.fields.userId')"
-          required />
+          required
+        />
       </ApiOperationCard>
     </div>
   </section>

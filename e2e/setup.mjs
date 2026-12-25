@@ -6,7 +6,7 @@ export default async function setup() {
     await new Promise((resolve, reject) => {
       const timeout = setTimeout(() => reject(new Error("Test server timed out")), 30_000);
       server.once("error", reject);
-      server.once("exit", code => {
+      server.once("exit", (code) => {
         clearTimeout(timeout);
         reject(new Error("Test server exited with code " + code));
       });
@@ -19,5 +19,7 @@ export default async function setup() {
     server.kill();
     throw error;
   }
-  return () => { server.kill(); };
+  return () => {
+    server.kill();
+  };
 }

@@ -51,11 +51,7 @@ usePageSeo(() => ({
             {{ fullName }}
           </p>
         </div>
-        <BaseButton
-          variant="outline"
-          @click="handleLogout"
-          >{{ $t("account.logout") }}</BaseButton
-        >
+        <BaseButton variant="outline" @click="handleLogout">{{ $t("account.logout") }}</BaseButton>
       </div>
       <div class="grid items-start gap-6 md:grid-cols-2">
         <BaseCard class="space-y-5"
@@ -65,19 +61,15 @@ usePageSeo(() => ({
           <dl class="space-y-3 text-sm">
             <AccountInfoRow :label="$t('account.fields.username')">{{
               authStore.user.username
+            }}</AccountInfoRow><AccountInfoRow :label="$t('account.fields.fullName')" capitalize>{{
+              fullName
             }}</AccountInfoRow
-            ><AccountInfoRow
-              :label="$t('account.fields.fullName')"
-              capitalize
-              >{{ fullName }}</AccountInfoRow
             ><AccountInfoRow :label="$t('account.fields.email')">{{
               authStore.user.email
             }}</AccountInfoRow
-            ><AccountInfoRow
-              :label="$t('account.fields.phone')"
-              :divider="false"
-              >{{ authStore.user.phone }}</AccountInfoRow
-            >
+            ><AccountInfoRow :label="$t('account.fields.phone')" :divider="false">{{
+              authStore.user.phone
+            }}</AccountInfoRow>
           </dl></BaseCard
         >
         <BaseCard class="space-y-5"
@@ -87,15 +79,12 @@ usePageSeo(() => ({
           <dl class="space-y-3 text-sm">
             <AccountInfoRow :label="$t('account.fields.city')">{{
               authStore.user.address.city
-            }}</AccountInfoRow
-            ><AccountInfoRow :label="$t('account.fields.street')"
+            }}</AccountInfoRow><AccountInfoRow :label="$t('account.fields.street')"
               >{{ authStore.user.address.street }}
               {{ authStore.user.address.number }}</AccountInfoRow
-            ><AccountInfoRow
-              :label="$t('account.fields.zipcode')"
-              :divider="false"
-              >{{ authStore.user.address.zipcode }}</AccountInfoRow
-            >
+            ><AccountInfoRow :label="$t('account.fields.zipcode')" :divider="false">{{
+              authStore.user.address.zipcode
+            }}</AccountInfoRow>
           </dl></BaseCard
         >
         <BaseCard class="space-y-5 md:col-span-2"
@@ -104,11 +93,9 @@ usePageSeo(() => ({
           </h2>
           <CheckoutReceipt
             v-if="cartStore.receipt?.userId === authStore.user.id"
-            :receipt="cartStore.receipt" />
-          <p
-            v-else
-            class="py-8 text-center text-sm text-slate-500 dark:text-slate-400"
-          >
+            :receipt="cartStore.receipt"
+          />
+          <p v-else class="py-8 text-center text-sm text-slate-500 dark:text-slate-400">
             {{ $t("account.noOrders") }}
           </p></BaseCard
         >
@@ -119,9 +106,7 @@ usePageSeo(() => ({
       <p class="text-slate-500 dark:text-slate-400">
         {{ $t("account.loginPrompt") }}
       </p>
-      <BaseButton :to="localePath('/login')">{{
-        $t("account.loginCta")
-      }}</BaseButton>
+      <BaseButton :to="localePath('/login')">{{ $t("account.loginCta") }}</BaseButton>
     </div>
   </div>
 </template>

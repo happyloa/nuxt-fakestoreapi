@@ -36,18 +36,21 @@ const onFocusOut = (event: FocusEvent) => {
       @mouseenter="notifications.pause('hover')"
       @mouseleave="notifications.resume('hover')"
       @focusin="notifications.pause('focus')"
-      @focusout="onFocusOut">
+      @focusout="onFocusOut"
+    >
       <div
         v-for="toast in toasts"
         :key="toast.id"
         class="flex items-start gap-3 border-l-2 bg-slate-900 px-4 py-3 text-paper dark:bg-paper dark:text-slate-950"
-        :class="variantClasses[toast.variant]">
+        :class="variantClasses[toast.variant]"
+      >
         <div class="flex-1 text-sm font-medium">{{ toast.message }}</div>
         <button
           type="button"
           class="-my-1 -mr-1 flex h-8 w-8 shrink-0 items-center justify-center opacity-70 transition-opacity hover:opacity-100"
           :aria-label="$t('ui.dismiss')"
-          @click="notifications.remove(toast.id)">
+          @click="notifications.remove(toast.id)"
+        >
           <SiteIcon name="close" class="h-4 w-4" />
         </button>
       </div>

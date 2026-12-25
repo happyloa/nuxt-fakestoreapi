@@ -21,11 +21,7 @@ defineEmits<{ submit: [] }>();
 
 <template>
   <BaseCard class="space-y-6">
-    <BaseSectionHeading
-      :title="title"
-      :description="description"
-      :level="3"
-    />
+    <BaseSectionHeading :title="title" :description="description" :level="3" />
     <ValidatedForm class="space-y-4" @submit="$emit('submit')">
       <slot />
       <BaseButton

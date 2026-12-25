@@ -21,6 +21,6 @@ const rows = computed(() => Math.min(formatted.value.split("\n").length, MAX_ROW
       wrap="off"
       spellcheck="false"
       class="block w-full resize-y bg-slate-900 p-4 font-mono text-xs leading-5 text-slate-100 dark:bg-black/40"
-    >{{ formatted }}</textarea>
+      >{{ formatted }}</textarea>
   </label>
 </template>

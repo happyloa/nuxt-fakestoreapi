@@ -1,7 +1,4 @@
-import {
-  createError,
-  defineEventHandler,
-} from "h3";
+import { createError, defineEventHandler } from "h3";
 import type { LoginInput, SessionResponse } from "#shared/types/storefront";
 import {
   authenticateWithFakeStore,
@@ -22,12 +19,7 @@ function parseLoginInput(value: unknown): LoginInput {
 
   const username = value.username.trim();
   const password = value.password;
-  if (
-    !username ||
-    username.length > 120 ||
-    !password ||
-    password.length > 256
-  ) {
+  if (!username || username.length > 120 || !password || password.length > 256) {
     throw createError({ statusCode: 400, statusMessage: "Invalid login input" });
   }
 

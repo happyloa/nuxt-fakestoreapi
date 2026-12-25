@@ -43,7 +43,8 @@ const handleSubmit = () => {
         v-model="form.title"
         :label="$t('products.form.titleLabel')"
         :placeholder="$t('products.form.titlePlaceholder')"
-        required />
+        required
+      />
       <BaseInput
         v-model="form.price"
         type="number"
@@ -52,13 +53,15 @@ const handleSubmit = () => {
         step="0.01"
         :label="$t('products.form.priceLabel')"
         :placeholder="$t('products.form.pricePlaceholder')"
-        required />
+        required
+      />
     </div>
     <BaseTextarea
       v-model="form.description"
       :label="$t('products.form.descriptionLabel')"
       :placeholder="$t('products.form.descriptionPlaceholder')"
-      required />
+      required
+    />
     <div class="grid gap-6 sm:grid-cols-2">
       <BaseInput
         v-model="form.image"
@@ -67,7 +70,8 @@ const handleSubmit = () => {
         autocomplete="off"
         :label="$t('products.form.imageLabel')"
         :placeholder="$t('products.form.imagePlaceholder')"
-        required />
+        required
+      />
       <BaseSelect
         v-model="form.category"
         :label="$t('products.form.categoryLabel')"
@@ -78,7 +82,8 @@ const handleSubmit = () => {
             value: category,
           }))
         "
-        required />
+        required
+      />
     </div>
     <BaseButton type="submit" :loading="loading" block>
       {{ $t("products.form.submit") }}
