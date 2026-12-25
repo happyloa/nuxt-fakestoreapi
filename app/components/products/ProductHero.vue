@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// 由 Vite 輸出帶雜湊的 /_nuxt/ 檔名，可套用長期快取。
-import featuredImage from "~/assets/images/featured-backpack.webp";
+// 商品 1 的照片；不等目錄載入就能顯示。
+import featuredImage from "~/assets/images/products/81fPKd-2AYL._AC_SL1500_t.webp";
 
 defineProps<{ loading: boolean }>();
 

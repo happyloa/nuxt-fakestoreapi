@@ -37,12 +37,15 @@ export default defineNuxtConfig({
   },
 
   hooks: {
-    // Nuxt prefetches every dynamic import. The animation libraries are for
-    // some visitors only (not on phones or with reduced motion), so let the
-    // code that needs them start the download.
+    // Nuxt prefetches every dynamic import and asset. The animation libraries
+    // are for some visitors only (not on phones or with reduced motion), and a
+    // page shows only some of the product photos, so let the code that needs
+    // them start the download.
     "build:manifest": (manifest) => {
       for (const [file, chunk] of Object.entries(manifest)) {
-        if (!file.startsWith("motion/")) continue;
+        // The app cannot start without this file; load it along with the entry.
+        if (chunk.isEntry) (chunk.imports ??= []).push("../i18n/i18n.config.ts");
+        if (!file.startsWith("motion/") && !chunk.file.endsWith(".webp")) continue;
         for (const part of [chunk, ...(chunk.css ?? []).map((css) => manifest[css])]) {
           if (part) part.prefetch = part.preload = false;
         }

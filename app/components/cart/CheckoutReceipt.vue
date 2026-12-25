@@ -17,7 +17,7 @@ defineProps<{ receipt: CartReceipt }>();
       >
         <span class="flex h-12 w-12 items-center justify-center bg-plate p-1.5 sm:h-16 sm:w-16"
           ><img
-            :src="item.image"
+            :src="productImage(item.image)"
             alt=""
             width="64"
             height="64"

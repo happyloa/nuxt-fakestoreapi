@@ -401,6 +401,22 @@ test("a cancelled login stays put, and a failed language switch keeps the page r
   await expect(page.getByRole("link", { name: "Skip to main content" })).toBeAttached();
 });
 
+test("pages announce the translations early and leave unseen photos alone", async ({ request }) => {
+  for (const [path, language] of [
+    ["/", "zh-TW"],
+    ["/en", "en"],
+  ]) {
+    const html = await (
+      await request.get(path, { headers: { "accept-language": language } })
+    ).text();
+    // Built from an internal constant of the i18n module, which an update could change.
+    const messages = html.match(/<link rel="preload" as="fetch" href="([^"]+)"/)?.[1];
+    expect(messages).toContain("/messages.json");
+    expect(Object.keys(await (await request.get(messages)).json())).toHaveLength(1);
+    expect(html).not.toMatch(/<link rel="prefetch"[^>]+\.webp/);
+  }
+});
+
 test("filters do not scroll the page after the skip link was used", async ({ page }) => {
   await openPage(page, "/");
   await motionReady(page);

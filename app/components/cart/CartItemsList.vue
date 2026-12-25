@@ -52,7 +52,7 @@ const stepClass =
       >
         <span class="relative aspect-square bg-plate"
           ><img
-            :src="item.image"
+            :src="productImage(item.image)"
             alt=""
             width="88"
             height="88"

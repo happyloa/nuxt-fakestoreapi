@@ -17,7 +17,7 @@ const categoryLabel = useCategoryLabel();
     <!-- 圖片用絕對定位：WebKit 會讓高圖撐開 aspect-ratio 的容器。 -->
     <figure class="relative aspect-square bg-plate lg:col-span-7">
       <img
-        :src="product.image"
+        :src="productImage(product.image)"
         :alt="product.title"
         lang="en"
         width="600"

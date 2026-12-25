@@ -22,7 +22,7 @@ const categoryLabel = useCategoryLabel();
       <span class="relative block aspect-4/5 overflow-hidden bg-plate">
         <!-- 同一連結內已有商品標題，圖片設為裝飾性以免連結名稱重複朗讀。 -->
         <img
-          :src="product.image"
+          :src="productImage(product.image)"
           alt=""
           width="360"
           height="450"

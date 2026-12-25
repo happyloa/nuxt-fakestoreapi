@@ -9,6 +9,12 @@ useHead({
   titleTemplate: (title) => (title ? `${title}｜${SITE_NAME}` : SITE_NAME),
   link: [{ rel: "preload", as: "font", type: "font/woff2", href: manropeUrl, crossorigin: "" }],
 });
+// 畫面要等翻譯檔到了才能操作；提早下載，不必等主程式執行後才開始。
+if (import.meta.server) {
+  const { locale } = useI18n();
+  const href = `/_i18n/${__I18N_LOCALE_HASHES__[locale.value]}/${locale.value}/messages.json`;
+  useHead({ link: [{ rel: "preload", as: "fetch", href, crossorigin: "" }] });
+}
 useSeoMeta({
   ogSiteName: SITE_NAME,
 });
