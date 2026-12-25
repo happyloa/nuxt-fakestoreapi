@@ -8,7 +8,8 @@ import sessionDelete from "../server/api/auth/session.delete.ts";
 import me from "../server/api/auth/me.get.ts";
 import orders from "../server/api/demo/orders.post.ts";
 import playground from "../server/api/playground/[...path].ts";
-import { getProduct, UPSTREAM_FETCH_OPTIONS } from "../server/utils/fakestore.ts";
+import { getProduct } from "../server/utils/catalog.ts";
+import { UPSTREAM_FETCH_OPTIONS } from "../server/utils/fakestore.ts";
 import { MAX_API_BODY_BYTES } from "../server/utils/request-body.ts";
 
 // Nitro auto-imports used by the handlers, stubbed with a fake upstream.

@@ -6,8 +6,8 @@ import type { LoginInput, SessionResponse } from "#shared/types/storefront";
 import {
   authenticateWithFakeStore,
   getPublicUserAfterUpstreamLogin,
-  isRecord,
-} from "../../utils/fakestore";
+} from "../../utils/fakestore-login";
+import { isRecord } from "../../utils/fakestore-schema";
 import { createSession } from "../../utils/session";
 import { readBoundedJsonBody } from "../../utils/request-body";
 

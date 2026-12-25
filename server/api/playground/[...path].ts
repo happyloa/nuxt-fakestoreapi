@@ -1,5 +1,6 @@
 import { createError, defineEventHandler, getQuery, getRouterParam } from "h3";
-import { getFakeStoreBaseUrl, isRecord, UPSTREAM_FETCH_OPTIONS } from "../../utils/fakestore";
+import { getFakeStoreBaseUrl, UPSTREAM_FETCH_OPTIONS } from "../../utils/fakestore";
+import { isRecord } from "../../utils/fakestore-schema";
 import {
   decodePlaygroundPath,
   isAllowedPlaygroundOperation,

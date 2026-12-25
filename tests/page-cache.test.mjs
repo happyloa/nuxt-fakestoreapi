@@ -5,8 +5,7 @@ import { useProductsStore } from "../app/stores/products.ts";
 
 test("a standalone product is cached by ID until the full catalog arrives", async (t) => {
   const store = useProductsStore(createPinia());
-  store.detailTimes[2] = Date.now();
-  store.details[2] = { id: 2, title: "Previous" };
+  store.rememberProduct({ id: 2, title: "Previous" });
   assert.equal(store.productById(2).title, "Previous");
   assert.equal(store.productById(3), undefined);
   assert.equal(store.catalogLoaded, false);

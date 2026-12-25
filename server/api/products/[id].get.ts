@@ -1,6 +1,6 @@
 import { createError, getRouterParam } from "h3";
 import { parseEntityId } from "#shared/utils/limits";
-import { getProduct } from "../../utils/fakestore";
+import { getProduct } from "../../utils/catalog";
 
 function parseProductId(value: string | undefined): number {
   const id = parseEntityId(value);

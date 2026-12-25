@@ -4,7 +4,7 @@ import {
 } from "h3";
 import type { CartLine, DemoOrder } from "#shared/types/storefront";
 import { MAX_CART_LINES, MAX_LINE_QUANTITY, parseEntityId } from "#shared/utils/limits";
-import { isRecord } from "../../utils/fakestore";
+import { isRecord } from "../../utils/fakestore-schema";
 import { getSessionUser } from "../../utils/session";
 import { readBoundedJsonBody } from "../../utils/request-body";
 

@@ -1,4 +1,4 @@
-import { getCatalog } from "../utils/fakestore";
+import { getCatalog } from "../utils/catalog";
 
 // The key ignores the query string so arbitrary ?params cannot create new
 // cache entries or bypass the cache to reach the upstream API.

@@ -44,9 +44,7 @@ if (import.meta.server) {
 
   // 只在瀏覽器保留單獨載入的商品，避免 SSR 重複傳送同一份資料。
   watch(product, (item) => {
-    if (!item || productsStore.productById(item.id) === item) return;
-    productsStore.details[item.id] = item;
-    productsStore.detailTimes[item.id] = Date.now();
+    if (item) productsStore.rememberProduct(item);
   }, { immediate: true });
 }
 

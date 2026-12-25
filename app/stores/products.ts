@@ -49,6 +49,12 @@ export const useProductsStore = defineStore("products", {
       this.detailTimes = {};
       this.details = {};
     },
+    /** 保留單獨載入的商品，回到同一頁時不必重新請求。 */
+    rememberProduct(product: Product) {
+      if (this.productById(product.id) === product) return;
+      this.details[product.id] = product;
+      this.detailTimes[product.id] = Date.now();
+    },
     /** 只需要分類時使用，避免頁面 payload 夾帶整份商品。 */
     async loadCategories() {
       if (isFresh(this.categoriesAt)) return;
