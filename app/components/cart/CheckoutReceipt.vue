@@ -15,7 +15,8 @@ defineProps<{ receipt: CartReceipt }>();
         :key="item.id"
         class="grid grid-cols-[3rem_minmax(0,1fr)] items-start gap-3 py-4 sm:grid-cols-[4rem_minmax(0,1fr)_auto] sm:items-center sm:gap-4"
       >
-        <span class="flex h-12 w-12 items-center justify-center bg-plate p-1.5 sm:h-16 sm:w-16"
+        <span
+          class="flex h-12 w-12 items-center justify-center bg-plate forced-color-adjust-none p-1.5 sm:h-16 sm:w-16"
           ><img
             :src="productImage(item.image)"
             alt=""

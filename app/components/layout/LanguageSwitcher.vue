@@ -28,7 +28,7 @@ const toggle = async () => {
 <template>
   <button
     type="button"
-    class="flex h-11 min-w-11 items-center justify-center px-2 text-[13px] font-semibold text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-paper"
+    class="flex h-11 min-w-11 items-center justify-center px-2 text-[13px] sm:text-[0.8125rem] font-semibold text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-paper"
     :aria-label="accessibleLabel"
     @click="toggle"
   >

@@ -2,7 +2,8 @@
   "validation": {
     "required": "Fill in or select the highlighted field.",
     "url": "Enter a complete URL starting with https:// or http://.",
-    "number": "Check the allowed range and decimal places."
+    "number": "Check the allowed range and decimal places.",
+    "date": "Enter a complete date."
   },
   "header": {
     "theme": {
@@ -107,7 +108,7 @@
   },
   "cart": {
     "title": "Shopping cart",
-    "subtitle": "Your cart is saved in this browser. Sign in to try demo checkout.",
+    "subtitle": "Your cart is saved in this browser.",
     "loginPrompt": "Shop first, then sign in to check out. Your cart will be kept.",
     "remove": "Remove",
     "a11y": {
@@ -135,7 +136,7 @@
       "title": "Fake Store users",
       "description": "A snapshot of every user profile available through the API.",
       "searchLabel": "Quick search",
-      "searchPlaceholder": "Search users by name, username or email",
+      "searchPlaceholder": "Name, username or email",
       "empty": "No matching users were found."
     },
     "card": {
@@ -185,14 +186,14 @@
     "cartItemRemoved": "Item removed from cart.",
     "loggedIn": "Signed in as {name}.",
     "loggedOut": "You signed out.",
-    "productUpdated": "{title} updated.",
+    "productUpdated": "Product #{id} updated.",
     "productDeleted": "Product #{id} deleted.",
     "cartCreated": "Created cart #{id}.",
     "cartPatched": "Cart #{id} updated.",
     "cartRemoved": "Cart #{id} deleted.",
     "userDeleted": "Deleted user #{id}.",
     "checkoutSuccess": "Checkout complete! Order #{id} is ready.",
-    "checkoutLogin": "Log in to checkout your cart.",
+    "checkoutLogin": "Sign in to check out.",
     "checkoutError": "We couldn't finish the checkout. Try again soon.",
     "cartLimit": "Cart limit reached: up to 99 of each product and 50 products in total.",
     "checkoutPending": "Checkout in progress. Add more items once it finishes."
@@ -234,7 +235,7 @@
       "title": "Products endpoints",
       "queryTitle": "Query products",
       "queryDescription": "Combine category, limit and sorting to mirror the /products endpoint.",
-      "querySuccess": "Fetched {count} products.",
+      "querySuccess": "Fetched {count} product. | Fetched {count} products.",
       "singleTitle": "Get product by ID",
       "singleDescription": "Fetch one product through this site's /api/products/:id, which returns normalised data.",
       "updateTitle": "Update product",
@@ -253,7 +254,7 @@
       "title": "Cart endpoints",
       "queryTitle": "Query carts",
       "queryDescription": "Filter carts with optional dates, limits and sorting.",
-      "querySuccess": "Fetched {count} carts.",
+      "querySuccess": "Fetched {count} cart. | Fetched {count} carts.",
       "singleTitle": "Get cart by ID",
       "singleDescription": "Retrieve a single cart using /carts/:id.",
       "userTitle": "Get carts by user",
@@ -287,7 +288,7 @@
       "deleteSuccess": "User #{id} deleted successfully.",
       "queryTitle": "Query users",
       "queryDescription": "Combine limit and sorting to mirror the /users endpoint.",
-      "querySuccess": "Fetched {count} users."
+      "querySuccess": "Fetched {count} user. | Fetched {count} users."
     },
     "demoNotice": "This playground uses public mock data. Changes are not persisted. Do not enter real personal data or passwords."
   },

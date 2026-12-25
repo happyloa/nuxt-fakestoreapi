@@ -56,12 +56,12 @@ const sortOptions = computed(() => [
           :key="category.value"
           type="button"
           :aria-pressed="selectedCategory === category.value"
-          class="relative flex min-h-13 shrink-0 items-start gap-1 text-[15px] font-semibold underline-offset-[10px] transition-colors focus-visible:-outline-offset-4"
+          class="relative flex min-h-13 shrink-0 items-start gap-1 text-[0.9375rem] font-semibold underline-offset-[10px] transition-colors focus-visible:-outline-offset-4"
           :class="tabClass(selectedCategory === category.value)"
           @click="emit('update:category', category.value)"
         >
           <span class="self-center">{{ category.label }}</span><span class="sr-only"> (</span
-          ><span class="mt-3 font-mono text-[11px] tabular-nums">{{ category.count }}</span
+          ><span class="mt-3 font-mono text-[0.6875rem] tabular-nums">{{ category.count }}</span
           ><span class="sr-only">)</span>
         </button>
       </template>

@@ -18,11 +18,21 @@ useGsap(wordmark, ({ gsap }, root) => {
   observer.observe(root);
   return () => observer.disconnect();
 });
+// 從頁尾連結換頁後，把焦點移到主要內容，鍵盤使用者才不會留在頁尾。
+const footer = useTemplateRef<HTMLElement>("footer");
+const route = useRoute();
+watch(
+  () => route.path,
+  () => {
+    if (!footer.value?.contains(document.activeElement)) return;
+    document.getElementById("main-content")?.focus({ preventScroll: true });
+  },
+);
 const linkClass =
   "text-slate-600 hover:text-slate-900 hover:underline underline-offset-4 dark:text-slate-400 dark:hover:text-paper";
 </script>
 <template>
-  <footer class="mt-24 border-t border-rule dark:border-rule-dark">
+  <footer ref="footer" class="mt-24 border-t border-rule dark:border-rule-dark">
     <div class="@container mx-auto max-w-7xl overflow-hidden px-5 pt-12 sm:px-8 lg:px-10">
       <div class="grid gap-10 sm:grid-cols-[1fr_auto_auto] sm:gap-16">
         <p class="max-w-sm text-sm leading-6 text-slate-600 dark:text-slate-400">
@@ -97,7 +107,7 @@ const linkClass =
       </p>
       <!-- 右側留白給固定在角落的「回到頂端」按鈕。 -->
       <div
-        class="meta mt-6 flex flex-col gap-1 border-t border-rule py-5 text-slate-500 sm:flex-row sm:justify-between sm:pr-12 min-[1400px]:pr-0 dark:border-rule-dark dark:text-slate-400"
+        class="meta mt-6 flex flex-col gap-1 border-t border-rule py-5 text-slate-500 sm:flex-row sm:justify-between pr-14 min-[87.5rem]:pr-0 dark:border-rule-dark dark:text-slate-400"
       >
         <p>{{ $t("footer.copyright", { year }) }}</p>
         <p>{{ $t("footer.demoNotice") }}</p>

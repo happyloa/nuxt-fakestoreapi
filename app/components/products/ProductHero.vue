@@ -87,7 +87,7 @@ const scrollToCatalog = (event: MouseEvent) => {
                 @click="scrollToCatalog"
                 ><span class="flex-1">{{ categoryLabel(category) }}</span
                 ><span
-                  class="font-mono text-[11px] text-slate-500 tabular-nums dark:text-slate-400"
+                  class="font-mono text-[0.6875rem] text-slate-500 tabular-nums dark:text-slate-400"
                   >{{ store.categoryCounts[category] ?? 0 }}</span
                 ><SiteIcon
                   name="arrow"

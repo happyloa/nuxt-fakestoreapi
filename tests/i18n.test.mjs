@@ -38,7 +38,12 @@ test("every locale message is a non-empty string", () => {
 
 // vue-i18n reads `|` as a plural separator and `@:`/`@.` as linked messages, so
 // a stray character silently truncates the text (it once cut the home title).
-const PLURAL_KEYS = new Set(["products.resultsCount"]);
+const PLURAL_KEYS = new Set([
+  "products.resultsCount",
+  "api.products.querySuccess",
+  "api.carts.querySuccess",
+  "api.users.querySuccess",
+]);
 const messages = (locale) => {
   const data = load(locale);
   return flatten(data).map((key) => [key, key.split(".").reduce((node, part) => node[part], data)]);

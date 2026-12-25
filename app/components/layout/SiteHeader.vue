@@ -45,17 +45,17 @@ useHead(() => ({
 </script>
 <template>
   <header
-    class="sticky top-0 z-40 border-b border-rule bg-paper dark:border-rule-dark dark:bg-slate-950"
+    class="sticky print:static top-0 z-40 border-b border-rule bg-paper dark:border-rule-dark dark:bg-slate-950"
   >
     <div class="mx-auto flex h-16 max-w-7xl items-center gap-2 px-5 sm:gap-6 sm:px-8 lg:px-10">
       <NuxtLink
         :to="localePath('/')"
-        class="mr-auto shrink-0 text-[17px] font-extrabold tracking-[-0.03em]"
+        class="mr-auto shrink-0 text-[17px] sm:text-[1.0625rem] font-extrabold tracking-[-0.03em]"
         >Storefront Lab</NuxtLink
       >
       <nav
         :aria-label="t('navigation.ariaPrimary')"
-        class="hidden items-center gap-7 text-[13px] font-semibold lg:flex"
+        class="hidden items-center gap-7 text-[13px] sm:text-[0.8125rem] font-semibold lg:flex"
       >
         <NuxtLink
           v-for="item in navigation"
@@ -67,7 +67,7 @@ useHead(() => ({
           >{{ item.name }}</NuxtLink
         >
       </nav>
-      <div class="flex shrink-0 items-center text-[13px] font-semibold">
+      <div class="flex shrink-0 items-center text-[13px] sm:text-[0.8125rem] font-semibold">
         <LanguageSwitcher />
         <ThemeToggle class="hidden sm:flex" />
         <NuxtLink
@@ -79,7 +79,7 @@ useHead(() => ({
           {{ t("navigation.cart") }}
           <span
             ref="badge"
-            class="min-w-6 bg-slate-900 px-1.5 py-0.5 text-center font-mono text-[11px] leading-4 text-paper tabular-nums dark:bg-paper dark:text-slate-950"
+            class="min-w-6 bg-slate-900 px-1.5 py-0.5 text-center font-mono text-[11px] sm:text-[0.6875rem] leading-4 text-paper tabular-nums dark:bg-paper dark:text-slate-950"
             :class="{ 'bg-brand! dark:bg-brand-light!': cart.count > 0 }"
             >{{ cart.count }}</span
           >
@@ -110,7 +110,8 @@ useHead(() => ({
         <div
           class="flex h-16 items-center justify-between border-b border-rule dark:border-rule-dark"
         >
-          <span class="text-[17px] font-extrabold tracking-[-0.03em]">Storefront Lab</span
+          <span class="text-[17px] sm:text-[1.0625rem] font-extrabold tracking-[-0.03em]"
+            >Storefront Lab</span
           ><button
             autofocus
             type="button"

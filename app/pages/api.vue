@@ -61,7 +61,7 @@ usePageSeo(() => ({
         :aria-selected="activeResource === resource.value"
         :aria-controls="'panel-' + resource.value"
         :tabindex="activeResource === resource.value ? 0 : -1"
-        class="min-h-13 shrink-0 text-[15px] font-semibold underline-offset-[10px] transition-colors focus-visible:-outline-offset-4"
+        class="min-h-13 shrink-0 text-[0.9375rem] font-semibold underline-offset-[10px] transition-colors focus-visible:-outline-offset-4"
         :class="tabClass(activeResource === resource.value)"
         @click="activeResource = resource.value"
         @keydown="moveTab"

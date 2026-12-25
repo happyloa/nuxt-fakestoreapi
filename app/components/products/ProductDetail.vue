@@ -15,7 +15,7 @@ const categoryLabel = useCategoryLabel();
 <template>
   <article class="grid gap-10 lg:grid-cols-12 lg:gap-14">
     <!-- 圖片用絕對定位：WebKit 會讓高圖撐開 aspect-ratio 的容器。 -->
-    <figure class="relative aspect-square bg-plate lg:col-span-7">
+    <figure class="relative aspect-square bg-plate forced-color-adjust-none lg:col-span-7">
       <img
         :src="productImage(product.image)"
         :alt="product.title"

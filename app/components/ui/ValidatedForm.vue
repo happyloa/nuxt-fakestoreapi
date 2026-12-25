@@ -1,6 +1,6 @@
 <script setup lang="ts">
 defineOptions({ inheritAttrs: false });
-const emit = defineEmits<{ submit: [] }>();
+const emit = defineEmits<{ submit: []; invalid: [] }>();
 const { t } = useI18n();
 const errorId = useId();
 const error = ref("");
@@ -34,7 +34,9 @@ function submit(event: Event) {
       !/^https?:\/\//i.test(field.value);
     if (!missing && !badUrl && field.validity.valid) continue;
     error.value = field.validity.badInput
-      ? "number"
+      ? field.type === "date"
+        ? "date"
+        : "number"
       : missing
         ? "required"
         : badUrl || field.validity.typeMismatch
@@ -44,6 +46,7 @@ function submit(event: Event) {
     field.setAttribute("aria-invalid", "true");
     field.setAttribute("aria-describedby", errorId);
     nextTick(() => field.focus());
+    emit("invalid");
     return;
   }
   emit("submit");

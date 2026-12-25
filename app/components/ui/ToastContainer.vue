@@ -38,7 +38,7 @@ const dismiss = (event: MouseEvent, id: number) => {
       role="status"
       aria-live="polite"
       aria-atomic="false"
-      class="fixed left-4 right-4 top-20 z-[60] flex flex-col gap-2 sm:left-auto sm:w-96"
+      class="fixed left-4 right-4 top-20 z-[60] flex flex-col gap-2 print:hidden sm:left-auto sm:w-96"
       @mouseenter="notifications.pause('hover')"
       @mouseleave="notifications.resume('hover')"
       @focusin="notifications.pause('focus')"

@@ -2,7 +2,8 @@
   "validation": {
     "required": "請填寫或選擇標示的欄位。",
     "url": "請輸入以 https:// 或 http:// 開頭的完整網址。",
-    "number": "請檢查數值範圍和小數位數。"
+    "number": "請檢查數值範圍和小數位數。",
+    "date": "請輸入完整的日期。"
   },
   "header": {
     "theme": {
@@ -107,7 +108,7 @@
   },
   "cart": {
     "title": "購物車",
-    "subtitle": "商品保存在這個瀏覽器，登入後即可體驗示範結帳。",
+    "subtitle": "商品保存在這個瀏覽器。",
     "loginPrompt": "可以先選購商品；登入後會保留購物車並可進行示範結帳。",
     "remove": "移除",
     "a11y": {
@@ -206,7 +207,7 @@
     "cartItemRemoved": "已移除購物車商品。",
     "loggedIn": "已登入帳號 {name}。",
     "loggedOut": "您已登出。",
-    "productUpdated": "{title} 更新完成。",
+    "productUpdated": "商品 #{id} 更新完成。",
     "productDeleted": "商品 #{id} 已刪除。",
     "cartCreated": "已建立購物車 #{id}。",
     "cartPatched": "購物車 #{id} 更新完成。",
@@ -267,8 +268,8 @@
       "fields": {
         "category": "分類"
       },
-      "categoriesTitle": "取得產品分類",
-      "categoriesDescription": "調用 /products/categories 取得所有可用的類別清單。"
+      "categoriesTitle": "取得商品分類",
+      "categoriesDescription": "呼叫 /products/categories 取得所有可用的分類。"
     },
     "carts": {
       "title": "購物車相關端點",

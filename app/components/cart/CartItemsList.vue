@@ -50,7 +50,7 @@ const stepClass =
         :key="item.id"
         class="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-x-4 gap-y-4 py-5 sm:grid-cols-[5.5rem_minmax(0,1fr)_auto] sm:items-center"
       >
-        <span class="relative aspect-square bg-plate"
+        <span class="relative aspect-square bg-plate forced-color-adjust-none"
           ><img
             :src="productImage(item.image)"
             alt=""
@@ -63,7 +63,7 @@ const stepClass =
           <p class="meta text-slate-500 dark:text-slate-400">
             {{ catalogNumber(item.id) }}
           </p>
-          <h3 lang="en" class="mt-1 text-sm font-semibold leading-5 sm:text-[15px]">
+          <h3 lang="en" class="mt-1 text-sm font-semibold leading-5 sm:text-[0.9375rem]">
             {{ item.title }}
           </h3>
           <p class="mt-1 text-sm tabular-nums text-slate-500 dark:text-slate-400">

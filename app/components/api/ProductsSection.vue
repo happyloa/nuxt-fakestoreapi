@@ -35,16 +35,17 @@ const updateForm = reactive({
   payload: '{\n  "title": "Updated title"\n}',
 });
 const update = useApiOperation<Product>();
-const runUpdate = () =>
-  update.runWithJson<UpdateProductPayload>(
-    updateForm.payload,
-    (payload) => updateProduct(Number(updateForm.id), payload, updateForm.method),
+const runUpdate = () => {
+  const { id, method, payload } = updateForm;
+  return update.runWithJson<UpdateProductPayload>(
+    payload,
+    (data) => updateProduct(Number(id), data, method),
     {
-      success: (product) => t("api.products.updateSuccess", { id: product.id }),
-      onSuccess: (product) =>
-        notifications.success(t("notifications.productUpdated", { title: product.title })),
+      success: () => t("api.products.updateSuccess", { id }),
+      onSuccess: () => notifications.success(t("notifications.productUpdated", { id })),
     },
   );
+};
 
 const deleteForm = reactive({ id: "" });
 const remove = useApiOperation<Product>();

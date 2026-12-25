@@ -27,13 +27,13 @@ const props = withDefaults(
 );
 
 const sizes: Record<Size, string> = {
-  sm: "min-h-10 px-4 text-[13px]",
+  sm: "min-h-10 px-4 text-[0.8125rem]",
   md: "min-h-11 px-5 text-sm",
-  lg: "min-h-13 px-7 text-[15px]",
+  lg: "min-h-13 px-7 text-[0.9375rem]",
 };
 const variants: Record<Variant, string> = {
   primary:
-    "bg-slate-900 text-paper hover:bg-brand dark:bg-paper dark:text-slate-950 dark:hover:bg-brand-light",
+    "bg-slate-900 text-paper forced-colors:border hover:bg-brand dark:bg-paper dark:text-slate-950 dark:hover:bg-brand-light",
   outline:
     "border border-slate-900 text-slate-900 hover:bg-slate-900 hover:text-paper dark:border-paper/70 dark:text-paper dark:hover:bg-paper dark:hover:text-slate-950",
   ghost:

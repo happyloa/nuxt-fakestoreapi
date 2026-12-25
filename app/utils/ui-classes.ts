@@ -17,4 +17,4 @@ export function tabClass(active: boolean): string {
 
 /** Text link with a heavy underline, used for primary inline calls to action. */
 export const UNDERLINE_LINK_CLASS =
-  "group inline-flex items-center gap-3 border-b-2 border-slate-900 pb-1.5 text-[15px] font-bold hover:border-brand hover:text-brand dark:border-paper dark:hover:border-brand-light dark:hover:text-brand-light";
+  "group inline-flex items-center gap-3 border-b-2 border-slate-900 pb-1.5 text-[0.9375rem] font-bold hover:border-brand hover:text-brand dark:border-paper dark:hover:border-brand-light dark:hover:text-brand-light";

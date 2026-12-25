@@ -14,13 +14,14 @@ const productForm = useTemplateRef<ComponentPublicInstance>("productForm");
 
 definePageMeta({ middleware: "auth" });
 
-const { error: categoriesError, refresh } = await useLazyAsyncData(
-  "product-form-categories",
-  async () => {
-    await productsStore.loadCategories();
-    return true;
-  },
-);
+const {
+  error: categoriesError,
+  status,
+  refresh,
+} = await useLazyAsyncData("product-form-categories", async () => {
+  await productsStore.loadCategories();
+  return true;
+});
 
 // Fake Store 只回傳示範結果、不會真正新增商品，因此不寫入商品目錄。
 const handleSubmit = async (payload: CreateProductPayload) => {
@@ -58,7 +59,9 @@ usePageSeo(() => ({
 
     <BaseAlert v-if="categoriesError" variant="error">
       <p class="mb-3">{{ $t("errors.load") }}</p>
-      <BaseButton variant="outline" size="sm" @click="refresh()">{{ $t("ui.retry") }}</BaseButton>
+      <BaseButton variant="outline" size="sm" :loading="status === 'pending'" @click="refresh()">{{
+        $t("ui.retry")
+      }}</BaseButton>
     </BaseAlert>
 
     <ProductForm

@@ -30,7 +30,7 @@ const skipToContent = () => document.getElementById("main-content")?.focus();
     <SiteFooter />
     <ClientOnly
       ><Teleport to="body"
-        ><div class="fixed bottom-5 right-5 z-30">
+        ><div class="fixed bottom-5 right-5 z-30 print:hidden">
           <BackToTop /></div></Teleport
     ></ClientOnly>
   </div>

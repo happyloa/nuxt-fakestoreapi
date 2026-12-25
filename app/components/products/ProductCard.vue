@@ -19,7 +19,7 @@ const categoryLabel = useCategoryLabel();
       :to="localePath('/product/' + product.id)"
       class="mt-3 block after:absolute after:inset-0"
     >
-      <span class="relative block aspect-4/5 overflow-hidden bg-plate">
+      <span class="relative block aspect-4/5 overflow-hidden bg-plate forced-color-adjust-none">
         <!-- 同一連結內已有商品標題，圖片設為裝飾性以免連結名稱重複朗讀。 -->
         <img
           :src="productImage(product.image)"
@@ -32,12 +32,12 @@ const categoryLabel = useCategoryLabel();
       </span>
       <h3
         lang="en"
-        class="mt-4 line-clamp-2 min-h-10 text-sm font-semibold leading-5 sm:text-[15px]"
+        class="mt-4 line-clamp-2 min-h-10 text-sm font-semibold leading-5 sm:text-[0.9375rem]"
       >
         {{ product.title }}
       </h3>
     </NuxtLink>
-    <p class="mt-1.5 font-mono text-[11px] text-slate-500 dark:text-slate-400">
+    <p class="mt-1.5 font-mono text-[0.6875rem] text-slate-500 dark:text-slate-400">
       <span aria-hidden="true">★ {{ product.rating.rate }} ({{ product.rating.count }})</span
       ><span class="sr-only">{{
         $t("products.ratingSummary", {
