@@ -36,6 +36,13 @@ const submit = () => {
       {{ $t("auth.login.demoHint") }}
     </p>
     <ValidatedForm class="space-y-4" @submit="submit">
+      <!-- 頁面可操作之前就送出時，瀏覽器會重新載入本頁；留住登入後要回去的網址。 -->
+      <input
+        v-if="$route.query.redirect"
+        type="hidden"
+        name="redirect"
+        :value="$route.query.redirect"
+      />
       <BaseInput
         v-model="form.username"
         type="text"

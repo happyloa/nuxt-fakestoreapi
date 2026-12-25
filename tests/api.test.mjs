@@ -300,6 +300,11 @@ test("the playground passes on the date range under the names the upstream knows
   assert.equal((await request("/api/playground/carts?startDate=2020-01-01")).status, 400);
 });
 
+test("a redirecting upstream counts as down, not as an unknown id", () => {
+  assert.throws(() => UPSTREAM_FETCH_OPTIONS.onResponse({ response: { status: 302 } }));
+  for (const status of [200, 404, 503]) UPSTREAM_FETCH_OPTIONS.onResponse({ response: { status } });
+});
+
 test("upstream text stays text so its status survives; an empty body means not found", async () => {
   const parse = UPSTREAM_FETCH_OPTIONS.parseResponse;
   assert.equal(parse(""), null);

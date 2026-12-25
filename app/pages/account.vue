@@ -4,6 +4,7 @@ const cartStore = useCartStore();
 const notifications = useNotificationsStore();
 const { t } = useI18n();
 const localePath = useLocalePath();
+const router = useRouter();
 
 // 此頁需登入才能瀏覽；未登入者由 auth middleware 導向登入頁
 definePageMeta({ middleware: "auth" });
@@ -16,7 +17,8 @@ const handleLogout = async () => {
     return;
   }
   notifications.info(t("notifications.loggedOut"));
-  navigateTo(localePath("/"));
+  // 登出途中已經移到公開頁面的人，不要拉走。
+  if (router.currentRoute.value.meta.middleware === "auth") navigateTo(localePath("/"));
 };
 
 // 取得使用者全名

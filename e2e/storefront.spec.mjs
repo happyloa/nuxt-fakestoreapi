@@ -433,6 +433,258 @@ test("a tab that is still loading catches up with a sign-out elsewhere", async (
   await expect(loading).toHaveURL(/\/login\?redirect=\/account$/);
 });
 
+test("a sign-out elsewhere during a page change applies to the page being opened", async ({
+  page,
+  context,
+}) => {
+  await login(page);
+  const moving = await context.newPage();
+  for (const [from, link, arrival] of [
+    ["/cart", "會員列表", /\/login\?redirect=\/users$/],
+    ["/account", "購物車 0", /\/cart$/],
+  ]) {
+    await openPage(moving, from);
+    await moving.waitForLoadState("networkidle");
+    // Hold the page change open, as a slow download would.
+    await moving.evaluate(() => {
+      const { $router } = document.querySelector("#__nuxt").__vue_app__.config.globalProperties;
+      const stop = $router.beforeResolve(() => new Promise((resolve) => (window.arrive = resolve)));
+      window.arrived = () => (stop(), window.arrive());
+    });
+    await follow(moving, link);
+    await moving.waitForFunction(() => window.arrive);
+    const checked = moving.waitForResponse("**/api/auth/me");
+    await button(page, "登出帳號").press("Enter");
+    await checked;
+    await moving.evaluate(() => window.arrived());
+    await expect(moving).toHaveURL(arrival);
+    await login(page);
+  }
+});
+
+test("submitting the login before the page is ready keeps the return address", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, locale: "zh-TW" });
+  const page = await context.newPage();
+  await page.goto(new URL("/login?redirect=/products/new", test.info().project.use.baseURL).href);
+  await button(page, "登入").click();
+  await expect(page).toHaveURL((url) => url.searchParams.get("redirect") === "/products/new");
+  await context.close();
+});
+
+test("an expired session at checkout leaves visitors on the page they moved to", async ({
+  page,
+}) => {
+  await login(page);
+  await openPage(page, "/product/1");
+  await button(page, "加入購物車").click();
+  await follow(page, "購物車 1");
+  const release = Promise.withResolvers();
+  await page.route("**/api/demo/orders", async (route) => {
+    await release.promise;
+    await route.fulfill({ status: 401, json: {} });
+  });
+  await button(page, "示範結帳").click();
+  await follow(page, "API 操作台");
+  await expect(page.getByRole("tab").first()).toBeVisible();
+  release.resolve();
+  await expect(page.getByRole("link", { name: "會員登入" }).first()).toBeVisible();
+  await page.waitForTimeout(300);
+  await expect(page).toHaveURL(/\/api$/);
+
+  // Members-only pages do ask to sign in again.
+  await page.context().clearCookies();
+  await login(page);
+  await follow(page, "購物車 1");
+  const expired = Promise.withResolvers();
+  await page.unroute("**/api/demo/orders");
+  await page.route("**/api/demo/orders", async (route) => {
+    await expired.promise;
+    await route.fulfill({ status: 401, json: {} });
+  });
+  await button(page, "示範結帳").click();
+  await follow(page, "會員列表");
+  await expect(main(page)).toContainText("mor_2314");
+  expired.resolve();
+  await expect(page).toHaveURL(/\/login\?redirect=\/users$/);
+});
+
+test("signing out twice, or moving on meanwhile, does not trap or pull back the visitor", async ({
+  page,
+}) => {
+  await login(page);
+  await openPage(page, "/account");
+  await page.waitForLoadState("networkidle");
+  const answers = [];
+  await page.route("**/api/auth/session", async (route) => {
+    if (route.request().method() !== "DELETE") return route.continue();
+    await new Promise((resolve) => answers.push(resolve));
+    await route.fulfill({ json: { authenticated: false } });
+  });
+  const logout = button(page, "登出帳號");
+  await logout.press("Enter");
+  await logout.press("Enter");
+  await expect.poll(() => answers.length).toBe(2);
+  answers.forEach((answer) => answer());
+  await expect(page).toHaveURL(/:\d+\/$/);
+
+  // The answers above were simulated, so the session itself is still there.
+  await page.context().clearCookies();
+  await login(page);
+  await logout.press("Enter");
+  await expect.poll(() => answers.length).toBe(3);
+  await follow(page, "API 操作台");
+  await expect(page.getByRole("tab").first()).toBeVisible();
+  answers[2]();
+  await expect(page.locator("body > [role=status]")).toContainText("登出");
+  await page.waitForTimeout(300);
+  await expect(page).toHaveURL(/\/api$/);
+});
+
+test("a page restored with Back catches up with other tabs", async ({ page, context }) => {
+  await login(page);
+  await openPage(page, "/account");
+  await page.waitForLoadState("networkidle");
+  // Firefox does not replay storage events there, so simulate only the restore.
+  await page.evaluate(() =>
+    window.addEventListener("storage", (event) => event.stopImmediatePropagation(), true),
+  );
+  await context.clearCookies();
+  await page.evaluate(() => {
+    const item = { id: 1, title: "Backpack", price: 10, image: "https://fakestoreapi.com/1.jpg" };
+    localStorage.setItem("storefront-cart-v1", JSON.stringify([{ ...item, quantity: 3 }]));
+    window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+  });
+  await expect(page.getByRole("link", { name: "購物車 3", exact: true })).toBeVisible();
+  await expect(page).toHaveURL(/\/login\?redirect=\/account$/);
+});
+
+test("Back leaves a members-only page after signing out", async ({ page }) => {
+  await login(page);
+  await openPage(page, "/cart");
+  await page.getByRole("link", { name: "我的帳號" }).first().click();
+  await button(page, "登出帳號").press("Enter");
+  await expect(page).toHaveURL(/:\d+\/$/);
+  await page.evaluate(() => history.back());
+  await expect(page).toHaveURL(/\/login\?redirect=\/account$/);
+  await expect(button(page, "登入")).toBeVisible();
+  await page.evaluate(() => history.back());
+  await expect(page).toHaveURL(/\/cart$/);
+
+  // A link to such a page still keeps the page it was on.
+  await follow(page, "會員列表");
+  await expect(page).toHaveURL(/\/login\?redirect=\/users$/);
+  await page.evaluate(() => history.back());
+  await expect(page).toHaveURL(/\/cart$/);
+});
+
+test("on a slow connection, the page chosen last wins over a login redirect", async ({ page }) => {
+  const release = Promise.withResolvers();
+  let held = false;
+  await page.route("**/_nuxt/*.js", async (route) => {
+    const response = await route.fetch();
+    const code = await response.text();
+    // The small chunk that checks the session before a members-only page.
+    if (code.length < 2_000 && code.includes("fetchUser")) {
+      held = true;
+      await release.promise;
+    }
+    await route.fulfill({ response });
+  });
+  await openPage(page, "/cart");
+  await follow(page, "會員列表");
+  await expect.poll(() => held).toBe(true);
+  await follow(page, "API 操作台");
+  release.resolve();
+  await expect(page.getByRole("tab").first()).toBeVisible();
+  await page.waitForTimeout(300);
+  await expect(page).toHaveURL(/\/api$/);
+});
+
+test("the Chinese home page keeps its language when another page changed the cookie", async ({
+  context,
+  page,
+}) => {
+  await page.route("**/_nuxt/*.js", async (route) => {
+    const { origin } = new URL(route.request().url());
+    await context.addCookies([{ name: "i18n_redirected", value: "en", url: origin }]);
+    await route.continue();
+  });
+  await openPage(page, "/");
+  await expect(page).toHaveURL(/:\d+\/$/);
+  await expect(page.locator("html")).toHaveAttribute("lang", "zh-TW");
+  await expect(page.getByRole("link", { name: "購物車 0" })).toHaveAttribute("href", "/cart");
+});
+
+test("a footer link moves keyboard focus to the new page", async ({ page }) => {
+  await openPage(page, "/cart");
+  await page.waitForLoadState("networkidle");
+  await page.locator("footer").getByRole("link", { name: "API 操作台" }).press("Enter");
+  await expect(page).toHaveURL(/\/api$/);
+  await expect(page.locator("#main-content")).toBeFocused();
+});
+
+test("the login notice in the cart returns to the cart", async ({ page }) => {
+  await openPage(page, "/cart");
+  await main(page).getByRole("link", { name: "會員登入" }).click();
+  await button(page, "登入").click();
+  await expect(page).toHaveURL(/\/cart$/);
+});
+
+test("retrying the product form's categories shows progress", async ({ page }) => {
+  await login(page);
+  let answer = Promise.resolve();
+  await page.route("**/api/catalog", async (route) => {
+    await answer;
+    await route.fulfill({ status: 503, json: {} });
+  });
+  await follow(page, "建立商品");
+  const retry = button(page, "重新載入");
+  await expect(retry).toBeVisible();
+  const held = Promise.withResolvers();
+  answer = held.promise;
+  await retry.click();
+  await expect(retry).toHaveAttribute("aria-busy", "true");
+  held.resolve();
+  await expect(retry).not.toHaveAttribute("aria-busy", "true");
+  await expect(main(page)).toContainText("載入");
+});
+
+test("the API console clears old results on a field error and names what it updated", async ({
+  page,
+}) => {
+  await openPage(page, "/en/api");
+  const card = (title) =>
+    page
+      .getByRole("article")
+      .filter({ has: page.getByRole("heading", { name: title, exact: true }) });
+  const query = card("Query products");
+  await query.getByLabel("Limit").fill("1");
+  await query.getByRole("button").click();
+  await expect(query).toContainText("Fetched 1 product.");
+  await query.getByLabel("Limit").fill("");
+  await query.getByRole("button").click();
+  await expect(query).toContainText("Fill in or select");
+  await expect(query).not.toContainText("Fetched");
+  await expect(query.locator("textarea")).toHaveCount(0);
+
+  const update = card("Update product");
+  await update.getByLabel("Product ID").fill("1");
+  await update.locator("textarea").fill('{"price": 5}');
+  await update.getByRole("button").click();
+  await expect(page.locator("body > [role=status]")).toContainText("Product #1 updated.");
+});
+
+test("printed pages keep the header, notices and buttons out of the text", async ({ page }) => {
+  await openPage(page, "/product/1");
+  await button(page, "加入購物車").click();
+  await expect(page.locator("body > [role=status] > div")).toBeVisible();
+  await page.emulateMedia({ media: "print" });
+  await expect(page.locator("header").first()).toHaveCSS("position", "static");
+  await expect(page.locator("body > [role=status]")).toBeHidden();
+});
+
 test("a cancelled login stays put, and a failed language switch keeps the page readable", async ({
   page,
 }) => {

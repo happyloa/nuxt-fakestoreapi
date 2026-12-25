@@ -53,8 +53,8 @@ export default defineEventHandler(async (event): Promise<unknown> => {
       statusMessage: "The demo service is temporarily unavailable",
     });
   }
-  // Fake Store answers unknown ids with an empty body.
-  if (result === null) throw createError({ statusCode: 404, statusMessage: "Not found" });
+  // Unknown ids: 200 with an empty body (null), or no body at all (undefined).
+  if (result == null) throw createError({ statusCode: 404, statusMessage: "Not found" });
   if (!Array.isArray(result) && !isRecord(result)) {
     throw createError({ statusCode: 502, statusMessage: "The demo service returned invalid data" });
   }

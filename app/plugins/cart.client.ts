@@ -29,13 +29,24 @@ export default defineNuxtPlugin((nuxtApp) => {
     // write back an old copy and drop what they added. Never store what was
     // just received: a tab that is behind would undo the newer cart, and tabs
     // could keep overwriting each other.
-    window.addEventListener("storage", (event) => {
-      if (event.key !== key) return;
+    const follow = (value: string | null) => {
       following = true;
       try {
-        cart.followOtherTab(event.newValue);
+        cart.followOtherTab(value);
       } finally {
         following = false;
+      }
+    };
+    window.addEventListener("storage", (event) => {
+      if (event.key === key) follow(event.newValue);
+    });
+    // A page kept in the back/forward cache misses those events in Firefox.
+    window.addEventListener("pageshow", (event) => {
+      if (!event.persisted) return;
+      try {
+        follow(localStorage.getItem(key));
+      } catch {
+        /* Storage may be disabled. */
       }
     });
   };

@@ -82,9 +82,8 @@ export async function getProduct(event: H3Event, id: number): Promise<Product> {
     const response = await requestFakeStore(event, `/products/${id}`, {
       notFoundMessage: "Product not found",
     });
-    // Fake Store answers unknown ids with 200 and an empty body, which ofetch
-    // resolves to "" on Node and to undefined/null on other runtimes.
-    if (response === null || response === undefined || response === "") {
+    // Unknown ids: 200 with an empty body (null), or no body at all (undefined).
+    if (response == null) {
       throw createError({ statusCode: 404, statusMessage: "Product not found" });
     }
     const product = normalizeProduct(response);

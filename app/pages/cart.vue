@@ -27,9 +27,19 @@ const handleClear = () => {
   focusItems();
 };
 
+let left = false;
+onBeforeUnmount(() => {
+  left = true;
+});
+const loginLink = computed(() => ({
+  path: localePath("/login"),
+  query: { redirect: localePath("/cart") },
+}));
 const goToLogin = () => {
   notifications.info(t("notifications.checkoutLogin"));
-  return navigateTo({ path: localePath("/login"), query: { redirect: localePath("/cart") } });
+  // 結帳途中已經離開購物車的人，不要拉走。
+  if (left) return;
+  return navigateTo(loginLink.value);
 };
 
 const handleCheckout = async () => {
@@ -75,7 +85,7 @@ usePageSeo(() => ({
     <BaseAlert v-if="!authStore.isAuthenticated" variant="info">
       <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <span>{{ $t("cart.loginPrompt") }}</span>
-        <BaseButton :to="localePath('/login')" size="sm" class="shrink-0">
+        <BaseButton :to="loginLink" size="sm" class="shrink-0">
           {{ $t("navigation.login") }}
         </BaseButton>
       </div>

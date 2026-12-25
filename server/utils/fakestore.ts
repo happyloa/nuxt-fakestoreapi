@@ -7,7 +7,8 @@ const REQUEST_TIMEOUT_MS = 8_000;
 
 /**
  * Shared options for every upstream request. Redirects are not followed (the
- * allow-list only covers the first hop; "manual" also works on Workers). Fake
+ * allow-list only covers the first hop; "manual" also works on Workers) but
+ * count as a failure, or their empty body would read as "not found". Fake
  * Store answers unknown ids with an empty body, which becomes null. Other
  * bodies that are not JSON stay text: ofetch parses before it checks the
  * status, so throwing here would hide a plain-text 401 or an HTML 503. Text is
@@ -15,6 +16,9 @@ const REQUEST_TIMEOUT_MS = 8_000;
  */
 export const UPSTREAM_FETCH_OPTIONS = {
   redirect: "manual",
+  onResponse: ({ response }: { response: Pick<Response, "status"> }) => {
+    if (response.status >= 300 && response.status < 400) throw new Error("Unexpected redirect");
+  },
   parseResponse: (text: string): unknown => {
     if (text === "") return null;
     try {
