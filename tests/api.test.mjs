@@ -9,6 +9,8 @@ import me from "../server/api/auth/me.get.ts";
 import orders from "../server/api/demo/orders.post.ts";
 import playground from "../server/api/playground/[...path].ts";
 import { getProduct } from "../server/utils/catalog.ts";
+import { normalizeCategories, normalizeProducts } from "../server/utils/fakestore-schema.ts";
+import language from "../server/middleware/language.ts";
 import { UPSTREAM_FETCH_OPTIONS } from "../server/utils/fakestore.ts";
 import { MAX_API_BODY_BYTES } from "../server/utils/request-body.ts";
 
@@ -298,6 +300,39 @@ test("the playground passes on the date range under the names the upstream knows
     },
   );
   assert.equal((await request("/api/playground/carts?startDate=2020-01-01")).status, 400);
+});
+
+test("one damaged entry does not take the whole catalogue down", () => {
+  const product = {
+    id: 1,
+    title: "Bag",
+    price: 10,
+    description: "A bag",
+    category: "bags",
+    image: "https://upstream.test/1.jpg",
+    rating: { rate: 4, count: 3 },
+  };
+  const damaged = [null, { ...product, price: null }, { ...product, rating: undefined }];
+  assert.deepEqual(normalizeProducts([...damaged, product]), [product]);
+  assert.deepEqual(normalizeProducts([]), []);
+  assert.throws(() => normalizeProducts(damaged), { statusCode: 502 });
+  assert.throws(() => normalizeProducts({}), { statusCode: 502 });
+  assert.deepEqual(normalizeCategories(["bags", "", null, "bags"]), ["bags"]);
+});
+
+test("a damaged language cookie is dropped and the others are kept", () => {
+  const prepare = (headers) => {
+    language({ node: { req: { headers } } });
+    return headers;
+  };
+  const cookie = (value) => prepare({ cookie: value }).cookie;
+  assert.equal(cookie("a=1; i18n_redirected=%E0%A4%A; b=x=y"), "a=1; b=x=y");
+  assert.equal(cookie("i18n_redirected=fr"), "");
+  for (const kept of ["i18n_redirected=en", "a=%; i18n_redirected=zh", "x_i18n_redirected=%"]) {
+    assert.equal(cookie(kept), kept);
+  }
+  assert.deepEqual(prepare({}), { "accept-language": "zh-TW" });
+  assert.equal(prepare({ "accept-language": "fr" })["accept-language"], "fr");
 });
 
 test("a redirecting upstream counts as down, not as an unknown id", () => {

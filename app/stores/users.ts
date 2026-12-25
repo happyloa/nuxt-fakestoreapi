@@ -25,7 +25,10 @@ export const useUsersStore = defineStore("users", {
       const session = this.users;
       const users = await request(session, () => getUsers());
       if (session !== this.users) return;
-      this.users = users;
+      // 略過缺欄位的會員，一筆壞資料才不會讓整頁失敗。
+      this.users = users.filter(
+        (user) => user?.username && user.email && user.name && user.address?.geolocation,
+      );
       this.loadedAt = Date.now();
     },
   },

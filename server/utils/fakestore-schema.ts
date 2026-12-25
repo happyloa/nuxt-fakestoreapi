@@ -87,20 +87,27 @@ export function normalizeProduct(value: unknown): Product {
   };
 }
 
-export function normalizeProducts(value: unknown): Product[] {
-  if (!Array.isArray(value) || value.length > 100) {
-    throw upstreamResponseError();
-  }
+/** Leaves out damaged entries; a list with nothing usable is an error. */
+function normalizeList<T>(value: unknown, normalize: (entry: unknown) => T): T[] {
+  if (!Array.isArray(value) || value.length > 100) throw upstreamResponseError();
 
-  return value.map(normalizeProduct);
+  const entries = value.flatMap((entry) => {
+    try {
+      return [normalize(entry)];
+    } catch {
+      return [];
+    }
+  });
+  if (value.length && !entries.length) throw upstreamResponseError();
+  return entries;
+}
+
+export function normalizeProducts(value: unknown): Product[] {
+  return normalizeList(value, normalizeProduct);
 }
 
 export function normalizeCategories(value: unknown): string[] {
-  if (!Array.isArray(value) || value.length > 100) {
-    throw upstreamResponseError();
-  }
-
-  return [...new Set(value.map((category) => requireText(category, 120)))];
+  return [...new Set(normalizeList(value, (category) => requireText(category, 120)))];
 }
 
 export function normalizePublicUser(value: unknown): PublicUser {
