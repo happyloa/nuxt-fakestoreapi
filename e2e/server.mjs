@@ -37,6 +37,7 @@ const data = {
   "/products": [product],
   "/products/categories": [product.category],
   "/products/1": product,
+  "/products/2": { ...product, id: 2, title: "Curved Monitor (LC49HG90DMNXZA)" },
 };
 const upstream = createServer(async (req, res) => {
   const path = req.url.split("?")[0];

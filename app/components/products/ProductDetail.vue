@@ -14,9 +14,8 @@ const categoryLabel = useCategoryLabel();
 
 <template>
   <article class="grid gap-10 lg:grid-cols-12 lg:gap-14">
-    <figure
-      class="flex aspect-square items-center justify-center bg-plate p-10 sm:p-16 lg:col-span-7"
-    >
+    <!-- 圖片用絕對定位：WebKit 會讓高圖撐開 aspect-ratio 的容器。 -->
+    <figure class="relative aspect-square bg-plate lg:col-span-7">
       <img
         :src="product.image"
         :alt="product.title"
@@ -24,10 +23,10 @@ const categoryLabel = useCategoryLabel();
         width="600"
         height="600"
         fetchpriority="high"
-        class="max-h-full w-auto object-contain mix-blend-multiply"
+        class="absolute inset-0 size-full object-contain p-10 mix-blend-multiply sm:p-16"
       />
     </figure>
-    <div class="flex flex-col lg:col-span-5 lg:pt-2">
+    <div class="flex min-w-0 flex-col lg:col-span-5 lg:pt-2">
       <p
         class="meta flex justify-between gap-4 border-b border-rule pb-3 text-slate-500 dark:border-rule-dark dark:text-slate-400"
       >
@@ -38,7 +37,7 @@ const categoryLabel = useCategoryLabel();
       <!-- 商品資料來自英文的上游 API，標示語言讓螢幕閱讀器以英文朗讀。 -->
       <h1
         lang="en"
-        class="mt-6 text-[clamp(2rem,3.6vw,3.25rem)] font-extrabold leading-[1.02] tracking-heading"
+        class="mt-6 wrap-anywhere text-[clamp(2rem,3.6vw,3.25rem)] font-extrabold leading-[1.02] tracking-heading"
       >
         <RiseText :text="product.title" />
       </h1>

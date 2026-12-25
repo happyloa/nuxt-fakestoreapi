@@ -47,7 +47,7 @@ useHead(() => ({
   <header
     class="sticky top-0 z-40 border-b border-rule bg-paper dark:border-rule-dark dark:bg-slate-950"
   >
-    <div class="mx-auto flex h-16 max-w-7xl items-center gap-6 px-5 sm:px-8 lg:px-10">
+    <div class="mx-auto flex h-16 max-w-7xl items-center gap-2 px-5 sm:gap-6 sm:px-8 lg:px-10">
       <NuxtLink
         :to="localePath('/')"
         class="mr-auto shrink-0 text-[17px] font-extrabold tracking-[-0.03em]"

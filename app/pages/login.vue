@@ -22,9 +22,15 @@ const resolveRedirect = () => {
     : target;
 };
 
-if (authStore.isAuthenticated) {
-  navigateTo(resolveRedirect());
-}
+// 登入後取代這筆瀏覽紀錄，按「上一頁」才不會又回到登入頁再被導走。
+// 監聽會隨頁面卸載而停止：登入途中離開的人不會被拉走。
+watch(
+  () => authStore.isAuthenticated,
+  (signedIn) => {
+    if (signedIn) navigateTo(resolveRedirect(), { replace: true });
+  },
+  { immediate: true },
+);
 
 const handleSubmit = async ({ username, password }: { username: string; password: string }) => {
   await authStore.loginUser(username, password);
@@ -34,7 +40,6 @@ const handleSubmit = async ({ username, password }: { username: string; password
         name: authStore.user?.username ?? username,
       }),
     );
-    navigateTo(resolveRedirect());
   }
 };
 

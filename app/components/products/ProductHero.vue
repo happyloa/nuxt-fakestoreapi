@@ -22,7 +22,9 @@ useGsap(plate, ({ gsap }, root) => {
 
 // 捲到商品目錄並把焦點移到標題，鍵盤與螢幕閱讀器使用者會從目錄繼續。
 // 不在網址加 #catalog：同頁 hash 會讓之後每次篩選同步網址時都被捲回目錄。
-const scrollToCatalog = () => {
+const scrollToCatalog = (event: MouseEvent) => {
+  // 在新分頁或新視窗開啟時，這一頁留在原位。
+  if (event.ctrlKey || event.metaKey || event.shiftKey) return;
   document.getElementById("catalog-heading")?.focus({ preventScroll: true });
   const catalog = document.getElementById("catalog");
   if (catalog) scrollPageTo(catalog);

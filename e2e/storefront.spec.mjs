@@ -123,6 +123,13 @@ test("quantity floor, explicit removal, guest redirect, receipt and logout", asy
   await button(page, "示範結帳").click();
   await expect(page).toHaveURL(/login.*redirect/);
   await button(page, "登入").click();
+  await expect(button(page, "登出帳號").or(button(page, "示範結帳"))).toBeVisible();
+  // Signing in replaces the login page, so Back does not bounce the visitor to the cart again.
+  await expect(page).toHaveURL(/\/cart$/);
+  await page.goBack();
+  await page.goBack();
+  await expect(page).toHaveURL(/\/product\/1$/);
+  await follow(page, "購物車 1");
   await button(page, "示範結帳").click();
   await expect(main(page)).toContainText("示範結帳收據");
   const id = await main(page)
@@ -175,6 +182,7 @@ test("localized validation and demo product creation", async ({ page }) => {
   await button(page, "登入").click();
   await button(page, "送出建立").click();
   await expect(page.getByLabel("商品名稱")).toBeFocused();
+  await expect(main(page).getByText("請填寫")).toBeInViewport();
   await page.getByLabel("商品名稱").fill("Demo Cable");
   await page.getByLabel("價格 (USD)").fill("-1");
   await button(page, "送出建立").click();
@@ -233,6 +241,11 @@ test("toast stays paused while focus or pointer remains inside", async ({ page }
   await page.mouse.move(0, 0);
   await page.clock.fastForward(30000);
   await expect(dismiss).toBeHidden();
+
+  // Repeating an action replaces its message instead of piling up copies.
+  for (let i = 0; i < 3; i++) await button(page, "加入購物車").click();
+  await page.clock.fastForward(1000);
+  await expect(page.getByRole("button", { name: "關閉提示" })).toHaveCount(1);
 });
 
 test("product query and demo cart CRUD", async ({ page }) => {
@@ -323,6 +336,85 @@ test("carts in two open tabs are kept in step", async ({ page, context }) => {
   expect(
     await page.evaluate(() => JSON.parse(localStorage.getItem("storefront-cart-v1"))[0].quantity),
   ).toBe(8);
+});
+
+test("items added in another tab during a checkout stay in the cart", async ({ page, context }) => {
+  await login(page, "/product/1");
+  await button(page, "加入購物車").click();
+  await follow(page, "購物車 1");
+  const other = await context.newPage();
+  await openPage(other, "/product/2");
+
+  const release = Promise.withResolvers();
+  await page.route("**/api/demo/orders", async (route) => {
+    await release.promise;
+    await route.continue();
+  });
+  const requested = page.waitForRequest("**/api/demo/orders");
+  await button(page, "示範結帳").click();
+  await requested;
+  await button(other, "加入購物車").click();
+  await expect(other.getByRole("link", { name: "購物車 2", exact: true }).first()).toBeVisible();
+  release.resolve();
+
+  await expect(main(page)).toContainText("示範結帳收據");
+  // The receipt lists what was ordered; the new item is still there to buy.
+  await expect(button(page, /^增加/)).toBeVisible();
+  for (const tab of [page, other]) {
+    await expect(tab.getByRole("link", { name: "購物車 1", exact: true }).first()).toBeVisible();
+  }
+  expect(
+    await other.evaluate(() =>
+      JSON.parse(localStorage.getItem("storefront-cart-v1")).map((item) => [
+        item.id,
+        item.quantity,
+      ]),
+    ),
+  ).toEqual([[2, 1]]);
+});
+
+test("a cancelled login stays put, and a failed language switch keeps the page readable", async ({
+  page,
+}) => {
+  const release = Promise.withResolvers();
+  await page.route("**/api/auth/session", async (route) => {
+    await release.promise;
+    await route.continue();
+  });
+  await openPage(page, "/login");
+  const requested = page.waitForRequest("**/api/auth/session");
+  await button(page, "登入").click();
+  await requested;
+  await follow(page, "API 操作台");
+  await expect(page.getByRole("tab").first()).toBeVisible();
+  release.resolve();
+  await expect(page.getByRole("link", { name: "我的帳號" }).first()).toBeVisible();
+  await expect(page).toHaveURL(/\/api$/);
+
+  await page.route("**/_i18n/**", (route) => route.fulfill({ status: 503 }));
+  await button(page, /^EN/).click();
+  await expect(page.getByText("載入資料失敗，請稍後再試。")).toBeVisible();
+  await expect(page).toHaveURL(/\/api$/);
+  await page.unroute("**/_i18n/**");
+  await button(page, /^EN/).click();
+  await expect(page).toHaveURL(/\/en\/api$/);
+  await expect(page.getByRole("link", { name: "Skip to main content" })).toBeAttached();
+});
+
+test("filters do not scroll the page after the skip link was used", async ({ page }) => {
+  await openPage(page, "/");
+  await motionReady(page);
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#main-content")).toBeFocused();
+  const search = page.locator("#catalog input").first();
+  await search.focus();
+  const before = await page.evaluate(() => scrollY);
+  expect(before).toBeGreaterThan(0);
+  await search.fill("bag");
+  await expect(page).toHaveURL(/\?q=bag$/);
+  await page.waitForTimeout(500);
+  expect(Math.abs((await page.evaluate(() => scrollY)) - before)).toBeLessThan(50);
 });
 
 test("content reveals on scroll and scrolling survives filters and navigation", async ({

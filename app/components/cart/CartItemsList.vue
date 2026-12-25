@@ -50,14 +50,14 @@ const stepClass =
         :key="item.id"
         class="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-x-4 gap-y-4 py-5 sm:grid-cols-[5.5rem_minmax(0,1fr)_auto] sm:items-center"
       >
-        <span class="flex aspect-square items-center justify-center bg-plate p-2"
+        <span class="relative aspect-square bg-plate"
           ><img
             :src="item.image"
             alt=""
             width="88"
             height="88"
             loading="lazy"
-            class="max-h-full object-contain mix-blend-multiply"
+            class="absolute inset-0 size-full object-contain p-2 mix-blend-multiply"
         /></span>
         <div class="min-w-0">
           <p class="meta text-slate-500 dark:text-slate-400">
@@ -71,7 +71,7 @@ const stepClass =
           </p>
         </div>
         <div
-          class="col-start-2 flex items-center justify-between gap-5 sm:col-start-auto sm:justify-end"
+          class="col-start-2 flex flex-wrap items-center justify-between gap-x-5 gap-y-2 sm:col-start-auto sm:justify-end"
         >
           <div class="flex items-center border border-slate-900 dark:border-paper/70">
             <button
@@ -83,7 +83,7 @@ const stepClass =
             >
               −
             </button>
-            <span class="w-8 text-center text-sm font-semibold tabular-nums">{{
+            <span aria-live="polite" class="w-8 text-center text-sm font-semibold tabular-nums">{{
               item.quantity
             }}</span>
             <button

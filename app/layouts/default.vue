@@ -6,6 +6,9 @@ useHead(() => ({
   link: localeHead.value.link,
   meta: localeHead.value.meta,
 }));
+
+// 不把 #main-content 留在網址：之後每次篩選同步網址時都會被捲回頁首。
+const skipToContent = () => document.getElementById("main-content")?.focus();
 </script>
 
 <template>
@@ -13,6 +16,7 @@ useHead(() => ({
     <a
       href="#main-content"
       class="sr-only focus:not-sr-only focus:fixed focus:left-5 focus:top-4 focus:z-[100] focus:bg-brand focus:px-4 focus:py-3 focus:text-white"
+      @click.prevent="skipToContent"
       >{{ $t("ui.skipToContent") }}</a
     >
     <SiteHeader />

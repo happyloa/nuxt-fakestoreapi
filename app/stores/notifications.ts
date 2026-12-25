@@ -41,7 +41,10 @@ export const useNotificationsStore = defineStore("notifications", () => {
   const add = (message: string, variant: Toast["variant"]) => {
     // A counter instead of crypto.randomUUID(), which needs a secure context.
     const id = ++nextId;
+    const repeated = toasts.value.find((toast) => toast.message === message);
     toasts.value.push({ id, message, variant });
+    // After the push: removing the only toast would also end a pause.
+    if (repeated) remove(repeated.id);
     if (variant === "error") return;
     timers.set(id, {
       remaining: Math.max(MIN_DURATION_MS, message.length * PER_CHARACTER_MS),

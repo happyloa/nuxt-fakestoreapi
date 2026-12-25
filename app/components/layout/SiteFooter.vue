@@ -95,8 +95,9 @@ const linkClass =
           letter
         }}</span>
       </p>
+      <!-- 右側留白給固定在角落的「回到頂端」按鈕。 -->
       <div
-        class="meta mt-6 flex flex-col gap-1 border-t border-rule py-5 text-slate-500 sm:flex-row sm:justify-between dark:border-rule-dark dark:text-slate-400"
+        class="meta mt-6 flex flex-col gap-1 border-t border-rule py-5 text-slate-500 sm:flex-row sm:justify-between sm:pr-12 min-[1400px]:pr-0 dark:border-rule-dark dark:text-slate-400"
       >
         <p>{{ $t("footer.copyright", { year }) }}</p>
         <p>{{ $t("footer.demoNotice") }}</p>

@@ -19,7 +19,7 @@ const categoryLabel = useCategoryLabel();
       :to="localePath('/product/' + product.id)"
       class="mt-3 block after:absolute after:inset-0"
     >
-      <span class="flex aspect-4/5 items-center justify-center overflow-hidden bg-plate p-5 sm:p-8">
+      <span class="relative block aspect-4/5 overflow-hidden bg-plate">
         <!-- 同一連結內已有商品標題，圖片設為裝飾性以免連結名稱重複朗讀。 -->
         <img
           :src="product.image"
@@ -27,7 +27,7 @@ const categoryLabel = useCategoryLabel();
           width="360"
           height="450"
           loading="lazy"
-          class="max-h-full w-full object-contain mix-blend-multiply transition-transform duration-500 group-hover:scale-[1.04]"
+          class="absolute inset-0 size-full object-contain p-5 mix-blend-multiply transition-transform duration-500 group-hover:scale-[1.04] sm:p-8"
         />
       </span>
       <h3

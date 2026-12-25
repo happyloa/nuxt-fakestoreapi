@@ -18,7 +18,8 @@ if (import.meta.server && asyncError.value) setResponseStatus(useRequestEvent()!
 const isPageLoading = usePageLoading(status, () => productsStore.catalogLoaded);
 
 const pageError = computed(() => {
-  if (asyncError.value) {
+  // 更新失敗時，沿用已經載入的商品。
+  if (asyncError.value && !productsStore.catalogLoaded) {
     return asyncError.value.statusCode === 502 ? t("errors.catalogUnavailable") : t("errors.load");
   }
   return "";

@@ -4,12 +4,14 @@ const emit = defineEmits<{ submit: [] }>();
 const { t } = useI18n();
 const errorId = useId();
 const error = ref("");
-let invalid: HTMLElement | undefined;
+const invalid = shallowRef<HTMLElement>();
+// 訊息放在出錯的欄位下方；放在 label 外，才不會變成欄位名稱的一部分。
+const errorSlot = computed(() => (invalid.value?.closest("label") ?? invalid.value)?.parentElement);
 
 function clearError() {
-  invalid?.removeAttribute("aria-invalid");
-  invalid?.removeAttribute("aria-describedby");
-  invalid = undefined;
+  invalid.value?.removeAttribute("aria-invalid");
+  invalid.value?.removeAttribute("aria-describedby");
+  invalid.value = undefined;
   error.value = "";
 }
 
@@ -38,7 +40,7 @@ function submit(event: Event) {
         : badUrl || field.validity.typeMismatch
           ? "url"
           : "number";
-    invalid = field;
+    invalid.value = field;
     field.setAttribute("aria-invalid", "true");
     field.setAttribute("aria-describedby", errorId);
     nextTick(() => field.focus());
@@ -51,8 +53,10 @@ function submit(event: Event) {
 <template>
   <form v-bind="$attrs" novalidate @submit.prevent="submit" @input="clearError">
     <slot />
-    <BaseAlert v-if="error" :id="errorId" variant="error">
-      {{ t("validation." + error) }}
-    </BaseAlert>
+    <Teleport v-if="error" :to="errorSlot">
+      <BaseAlert :id="errorId" variant="error" class="mt-2">
+        {{ t("validation." + error) }}
+      </BaseAlert>
+    </Teleport>
   </form>
 </template>

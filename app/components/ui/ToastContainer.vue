@@ -17,6 +17,12 @@ const onFocusOut = (event: FocusEvent) => {
   const container = event.currentTarget as HTMLElement;
   if (!container.contains(event.relatedTarget as Node | null)) notifications.resume("focus");
 };
+
+// Firefox 與 WebKit 移除有焦點的按鈕時不會送出 focusout，先移開焦點才會恢復計時。
+const dismiss = (event: MouseEvent, id: number) => {
+  (event.currentTarget as HTMLElement).blur();
+  notifications.remove(id);
+};
 </script>
 
 <template>
@@ -49,7 +55,7 @@ const onFocusOut = (event: FocusEvent) => {
           type="button"
           class="-my-1 -mr-1 flex h-8 w-8 shrink-0 items-center justify-center opacity-70 transition-opacity hover:opacity-100"
           :aria-label="$t('ui.dismiss')"
-          @click="notifications.remove(toast.id)"
+          @click="dismiss($event, toast.id)"
         >
           <SiteIcon name="close" class="h-4 w-4" />
         </button>
