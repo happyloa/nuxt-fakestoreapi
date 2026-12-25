@@ -115,12 +115,6 @@ usePageSeo(() => ({
           @decrement="cartStore.decrement"
           @remove="handleRemove"
         />
-        <p
-          v-if="cartStore.restored && !cartStore.items.length && !cartStore.loading"
-          class="border-y border-rule py-16 text-center text-sm text-slate-600 dark:border-rule-dark dark:text-slate-300"
-        >
-          {{ $t("cart.empty") }}
-        </p>
       </section>
       <CartSummary
         :total="cartStore.total"

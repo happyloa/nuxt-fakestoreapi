@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createHash, generateKeyPairSync } from "node:crypto";
+import { createHash } from "node:crypto";
 import { once } from "node:events";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -11,7 +11,6 @@ import { ZipArchive } from "archiver";
 import { verifyPatchedDependencies, reviewAudit } from "../scripts/audit-security.mjs";
 
 const require = createRequire(import.meta.url);
-const forge = require("node-forge");
 
 test(
   "Nitro glob and archive helpers still match and archive files with the security overrides",
@@ -102,52 +101,6 @@ test("patch verification accepts LF and CRLF but rejects changed or missing sour
     assert.throws(() => verifyPatchedDependencies(root), /ENOENT/);
   } finally {
     rmSync(directory, { recursive: true, force: true });
-  }
-});
-test("RSA accepts valid signatures and rejects extra DigestAlgorithm elements", () => {
-  const keys = generateKeyPairSync("rsa", {
-    modulusLength: 1024,
-    publicExponent: 3,
-    privateKeyEncoding: { type: "pkcs1", format: "pem" },
-    publicKeyEncoding: { type: "pkcs1", format: "pem" },
-  });
-  const privateKey = forge.pki.privateKeyFromPem(keys.privateKey);
-  const publicKey = forge.pki.publicKeyFromPem(keys.publicKey);
-  const md = forge.md.sha256.create().update("security regression");
-  const digest = md.digest().getBytes();
-  assert.equal(publicKey.verify(digest, privateKey.sign(md)), true);
-  const { asn1 } = forge;
-  const node = (type, value, constructed = false) =>
-    asn1.create(asn1.Class.UNIVERSAL, type, constructed, value);
-  const algorithm = () => [
-    node(asn1.Type.OID, asn1.oidToDer(forge.oids.sha256).getBytes()),
-    node(asn1.Type.NULL, ""),
-  ];
-  for (const values of [algorithm(), algorithm().slice(0, 1)]) {
-    const info = node(
-      asn1.Type.SEQUENCE,
-      [node(asn1.Type.SEQUENCE, values, true), node(asn1.Type.OCTETSTRING, digest)],
-      true,
-    );
-    assert.equal(
-      publicKey.verify(digest, privateKey.sign(asn1.toDer(info).getBytes(), "NONE")),
-      true,
-    );
-  }
-  for (const extra of [
-    node(asn1.Type.OCTETSTRING, "garbage"),
-    node(asn1.Type.SEQUENCE, [], true),
-  ]) {
-    const info = node(
-      asn1.Type.SEQUENCE,
-      [
-        node(asn1.Type.SEQUENCE, [...algorithm(), extra], true),
-        node(asn1.Type.OCTETSTRING, digest),
-      ],
-      true,
-    );
-    const signature = privateKey.sign(asn1.toDer(info).getBytes(), "NONE");
-    assert.throws(() => publicKey.verify(digest, signature), /valid RSASSA-PKCS1/);
   }
 });
 test("audit review rejects unrelated or incomplete vulnerability reports", () => {

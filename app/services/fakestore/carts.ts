@@ -2,14 +2,12 @@ import type { Cart, CreateCartPayload, UpdateCartPayload } from "#shared/types/f
 import { createQueryString, fakestoreClient, type UpdateMethod } from "./client";
 
 /** 查詢購物車，可限制筆數、排序與日期範圍；上游只認得全小寫的 startdate、enddate */
-export const getCarts = (
-  options: {
-    limit?: number;
-    sort?: "asc" | "desc";
-    startdate?: string;
-    enddate?: string;
-  } = {},
-) => {
+export const getCarts = (options: {
+  limit?: number;
+  sort?: "asc" | "desc";
+  startdate?: string;
+  enddate?: string;
+}) => {
   const query = createQueryString(options);
   return fakestoreClient<Cart[]>(query ? `/carts?${query}` : "/carts");
 };
@@ -22,7 +20,7 @@ export const createCart = (payload: CreateCartPayload) =>
   fakestoreClient<Cart>("/carts", { method: "POST", body: payload });
 
 /** PUT 取代整筆資料，PATCH 只更新部分欄位 */
-export const updateCart = (id: number, payload: UpdateCartPayload, method: UpdateMethod = "PUT") =>
+export const updateCart = (id: number, payload: UpdateCartPayload, method: UpdateMethod) =>
   fakestoreClient<Cart>(`/carts/${id}`, { method, body: payload });
 
 export const deleteCart = (id: number) =>

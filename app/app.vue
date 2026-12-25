@@ -24,9 +24,7 @@ useSeoMeta({
   <div>
     <!-- Nuxt 載入進度條，顏色沿用 tailwind.css 的品牌色 -->
     <NuxtLoadingIndicator color="var(--color-brand)" :height="3" />
-    <!-- 路由變更通知 (無障礙功能) -->
     <NuxtRouteAnnouncer />
-    <!-- 應用程式主要佈局 -->
     <NuxtLayout>
       <NuxtPage />
     </NuxtLayout>

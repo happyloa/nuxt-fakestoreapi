@@ -34,13 +34,8 @@ watch(
 
 const handleSubmit = async ({ username, password }: { username: string; password: string }) => {
   await authStore.loginUser(username, password);
-  if (authStore.isAuthenticated) {
-    notifications.success(
-      t("notifications.loggedIn", {
-        name: authStore.user?.username ?? username,
-      }),
-    );
-  }
+  if (authStore.user)
+    notifications.success(t("notifications.loggedIn", { name: authStore.user.username }));
 };
 
 usePageSeo(() => ({

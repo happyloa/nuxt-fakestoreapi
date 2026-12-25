@@ -12,14 +12,6 @@ const product = (id) => ({
   price: 12.34,
   image: `https://example.com/${id}.png`,
 });
-const deferred = () => {
-  let resolve, reject;
-  const promise = new Promise((ok, fail) => {
-    resolve = ok;
-    reject = fail;
-  });
-  return { promise, resolve, reject };
-};
 
 function createStores(t, fetch) {
   const pinia = createPinia();
@@ -48,7 +40,7 @@ function createStores(t, fetch) {
 }
 
 test("checkout succeeds normally and ordinary clear stays blocked while pending", async (t) => {
-  const request = deferred();
+  const request = Promise.withResolvers();
   let input;
   const { cart } = createStores(t, (url, options) => {
     input = { url, options };
@@ -76,7 +68,7 @@ test("a slow session check cannot undo a newer sign-in, and a failed one keeps t
     if (url === "/api/auth/session") {
       return Promise.resolve({ authenticated: true, user: { id: 3, username: "johnd" } });
     }
-    checks.push(deferred());
+    checks.push(Promise.withResolvers());
     return checks.at(-1).promise;
   });
   const slow = auth.fetchUser();
@@ -107,8 +99,8 @@ test("current checkout failure preserves cart and rejects for the page's error h
 for (const outcome of ["success", "failure"]) {
   for (const oldFirst of [true, false]) {
     test(`logout invalidates old ${outcome}, settling ${oldFirst ? "before" : "after"} the next checkout`, async (t) => {
-      const oldRequest = deferred();
-      const newRequest = deferred();
+      const oldRequest = Promise.withResolvers();
+      const newRequest = Promise.withResolvers();
       let checkoutCount = 0;
       const { cart, auth } = createStores(t, (url, options) => {
         if (url === "/api/auth/session" && options.method === "DELETE") return Promise.resolve();
@@ -158,7 +150,7 @@ for (const outcome of ["success", "failure"]) {
 }
 
 test("addItem enforces the 99-quantity and 50-line limits and refuses changes during checkout", async (t) => {
-  const request = deferred();
+  const request = Promise.withResolvers();
   const { cart } = createStores(t, () => request.promise);
   for (let i = 0; i < 99; i++) assert.equal(cart.addItem(product(1)), "added");
   assert.equal(cart.addItem(product(1)), "limit");
@@ -231,7 +223,7 @@ test("changes from another tab replace the cart and end the completed banner onl
 });
 
 test("checkout removes only what was ordered when another tab changes the cart meanwhile", async (t) => {
-  const request = deferred();
+  const request = Promise.withResolvers();
   const { cart } = createStores(t, () => request.promise);
   for (const id of [1, 1, 2, 3, 3]) cart.addItem(product(id));
   const pending = cart.checkout();

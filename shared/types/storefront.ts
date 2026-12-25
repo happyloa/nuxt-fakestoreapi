@@ -16,17 +16,10 @@ export interface CartLine {
   quantity: number;
 }
 
-export interface LoginInput {
-  username: string;
-  password: string;
-}
-
 export interface DemoOrder {
   id: string;
   userId: number;
-  createdAt: string;
   lines: CartLine[];
-  itemCount: number;
 }
 
 export interface PublicUser {

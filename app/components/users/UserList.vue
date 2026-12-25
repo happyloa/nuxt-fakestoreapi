@@ -1,19 +1,7 @@
 <script setup lang="ts">
 import type { User } from "#shared/types/fakestore";
 
-interface Props {
-  users?: User[];
-  loading?: boolean;
-  error?: string;
-  search?: string;
-}
-
-withDefaults(defineProps<Props>(), {
-  users: () => [],
-  loading: false,
-  error: "",
-  search: "",
-});
+defineProps<{ users: User[]; loading: boolean; error: string; search: string }>();
 
 const emit = defineEmits<{ "update:search": [value: string]; retry: [] }>();
 </script>

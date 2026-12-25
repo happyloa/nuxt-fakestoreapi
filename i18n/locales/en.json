@@ -71,7 +71,6 @@
     "details": {
       "back": "Back to all products",
       "loadError": "Unable to load product details.",
-      "upstreamUnavailable": "The product service is temporarily unavailable. Please try again shortly.",
       "fallbackName": "Product",
       "specs": {
         "number": "Catalogue no.",

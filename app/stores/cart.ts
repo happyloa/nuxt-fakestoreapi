@@ -1,7 +1,7 @@
 import { defineStore } from "pinia";
 import type { DemoOrder } from "#shared/types/storefront";
 import { MAX_CART_LINES, MAX_LINE_QUANTITY } from "#shared/utils/limits";
-import { parseStoredCart, type CartItem, type CartReceipt } from "~/utils/cart";
+import { lineCents, parseStoredCart, type CartItem, type CartReceipt } from "~/utils/cart";
 
 export const useCartStore = defineStore("cart", {
   state: () => ({
@@ -15,9 +15,7 @@ export const useCartStore = defineStore("cart", {
     restored: false,
   }),
   getters: {
-    total: (state) =>
-      state.items.reduce((sum, item) => sum + Math.round(item.price * 100) * item.quantity, 0) /
-      100,
+    total: (state) => state.items.reduce((sum, item) => sum + lineCents(item), 0) / 100,
     count: (state) => state.items.reduce((sum, item) => sum + item.quantity, 0),
   },
   actions: {

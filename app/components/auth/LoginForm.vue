@@ -1,13 +1,5 @@
 <script setup lang="ts">
-interface Props {
-  loading?: boolean;
-  error?: string;
-}
-
-withDefaults(defineProps<Props>(), {
-  loading: false,
-  error: "",
-});
+defineProps<{ loading: boolean; error: string }>();
 
 const emit = defineEmits<{
   submit: [credentials: { username: string; password: string }];

@@ -1,5 +1,5 @@
 import { createError, defineEventHandler } from "h3";
-import type { LoginInput, SessionResponse } from "#shared/types/storefront";
+import type { SessionResponse } from "#shared/types/storefront";
 import {
   authenticateWithFakeStore,
   getPublicUserAfterUpstreamLogin,
@@ -8,7 +8,7 @@ import { isRecord } from "../../utils/fakestore-schema";
 import { createSession } from "../../utils/session";
 import { readBoundedJsonBody } from "../../utils/request-body";
 
-function parseLoginInput(value: unknown): LoginInput {
+function parseLoginInput(value: unknown) {
   if (
     !isRecord(value) ||
     typeof value.username !== "string" ||

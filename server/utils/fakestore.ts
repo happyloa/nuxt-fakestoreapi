@@ -3,7 +3,6 @@ import { createError, type H3Event } from "h3";
 import { isRecord } from "./fakestore-schema";
 
 const DEFAULT_FAKE_STORE_API_URL = "https://fakestoreapi.com";
-const REQUEST_TIMEOUT_MS = 8_000;
 
 /**
  * Shared options for every upstream request. Redirects are not followed (the
@@ -15,6 +14,7 @@ const REQUEST_TIMEOUT_MS = 8_000;
  * never relayed, because every caller requires a JSON object or array.
  */
 export const UPSTREAM_FETCH_OPTIONS = {
+  timeout: 8_000,
   redirect: "manual",
   onResponse: ({ response }: { response: Pick<Response, "status"> }) => {
     if (response.status >= 300 && response.status < 400) throw new Error("Unexpected redirect");
@@ -44,16 +44,7 @@ export function getFakeStoreBaseUrl(event: H3Event): string {
 }
 
 export function getErrorStatus(error: unknown): number | undefined {
-  if (!isRecord(error)) return undefined;
-
-  if (typeof error.statusCode === "number") return error.statusCode;
-
-  const response = error.response;
-  if (isRecord(response) && typeof response.status === "number") {
-    return response.status;
-  }
-
-  return undefined;
+  return isRecord(error) && typeof error.statusCode === "number" ? error.statusCode : undefined;
 }
 
 function upstreamUnavailableError() {
@@ -61,10 +52,6 @@ function upstreamUnavailableError() {
     statusCode: 502,
     statusMessage: "The catalog service is temporarily unavailable",
   });
-}
-
-export function unauthorizedError(message: string) {
-  return createError({ statusCode: 401, statusMessage: message });
 }
 
 export async function requestFakeStore(
@@ -81,7 +68,6 @@ export async function requestFakeStore(
       // mutations or credential submissions.
       retry: options.method ? 0 : 1,
       retryDelay: 300,
-      timeout: REQUEST_TIMEOUT_MS,
     });
   } catch (error) {
     const status = getErrorStatus(error);
@@ -89,7 +75,7 @@ export async function requestFakeStore(
     // Only a rejected login means "not authorized" here. A 401 or 403 on public
     // data, or a 403 from the upstream's firewall, is an outage for visitors.
     if (status === 401 && options.unauthorizedMessage) {
-      throw unauthorizedError(options.unauthorizedMessage);
+      throw createError({ statusCode: 401, statusMessage: options.unauthorizedMessage });
     }
 
     if (status === 404 && options.notFoundMessage) {

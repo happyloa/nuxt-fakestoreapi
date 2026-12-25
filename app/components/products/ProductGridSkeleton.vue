@@ -1,6 +1,5 @@
 <script setup lang="ts">
 // 商品格線載入中的佔位，與 ProductCard 相同的格線與比例。
-withDefaults(defineProps<{ count?: number }>(), { count: 8 });
 </script>
 
 <template>
@@ -10,7 +9,7 @@ withDefaults(defineProps<{ count?: number }>(), { count: 8 });
     :aria-label="$t('ui.loading')"
   >
     <li
-      v-for="index in count"
+      v-for="index in 8"
       :key="index"
       class="space-y-4 border-b border-r border-rule p-3 sm:p-5 dark:border-rule-dark"
     >

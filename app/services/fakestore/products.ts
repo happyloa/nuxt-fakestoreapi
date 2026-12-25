@@ -24,11 +24,8 @@ export const createProduct = (payload: CreateProductPayload) =>
   fakestoreClient<Product>("/products", { method: "POST", body: payload });
 
 /** PUT 取代整筆資料，PATCH 只更新部分欄位 */
-export const updateProduct = (
-  id: number,
-  payload: UpdateProductPayload,
-  method: UpdateMethod = "PUT",
-) => fakestoreClient<Product>(`/products/${id}`, { method, body: payload });
+export const updateProduct = (id: number, payload: UpdateProductPayload, method: UpdateMethod) =>
+  fakestoreClient<Product>(`/products/${id}`, { method, body: payload });
 
 export const deleteProduct = (id: number) =>
   fakestoreClient<Product>(`/products/${id}`, { method: "DELETE" });

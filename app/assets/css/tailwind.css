@@ -73,7 +73,7 @@
     --leading-display: 1.12;
   }
   body {
-    @apply bg-paper font-sans text-slate-900 antialiased dark:bg-slate-950 dark:text-paper;
+    @apply bg-paper text-slate-900 antialiased dark:bg-slate-950 dark:text-paper;
   }
   button:not(:disabled),
   select {

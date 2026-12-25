@@ -1,5 +1,4 @@
 <script setup lang="ts">
-defineOptions({ inheritAttrs: false });
 const emit = defineEmits<{ submit: []; invalid: [] }>();
 const { t } = useI18n();
 const errorId = useId();
@@ -54,7 +53,7 @@ function submit(event: Event) {
 </script>
 
 <template>
-  <form v-bind="$attrs" novalidate @submit.prevent="submit" @input="clearError">
+  <form novalidate @submit.prevent="submit" @input="clearError">
     <slot />
     <Teleport v-if="error" :to="errorSlot">
       <BaseAlert :id="errorId" variant="error" class="mt-2">

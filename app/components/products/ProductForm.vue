@@ -1,15 +1,7 @@
 <script setup lang="ts">
 import type { CreateProductPayload } from "#shared/types/fakestore";
 
-interface Props {
-  categories?: string[];
-  loading?: boolean;
-}
-
-withDefaults(defineProps<Props>(), {
-  categories: () => [],
-  loading: false,
-});
+defineProps<{ categories: string[]; loading: boolean }>();
 
 const emit = defineEmits<{
   submit: [payload: CreateProductPayload];

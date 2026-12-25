@@ -5,7 +5,7 @@ const model = defineModel<string>({ required: true });
 
 withDefaults(
   defineProps<{
-    label?: string;
+    label: string;
     rows?: number;
     required?: boolean;
   }>(),
@@ -16,7 +16,7 @@ withDefaults(
 <template>
   <div>
     <label class="block">
-      <span v-if="label" :class="FIELD_LABEL_CLASS">
+      <span :class="FIELD_LABEL_CLASS">
         {{ label }}
         <span v-if="required" class="text-brand dark:text-brand-light" aria-hidden="true">*</span>
       </span>

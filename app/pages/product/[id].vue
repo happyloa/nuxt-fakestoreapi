@@ -59,7 +59,7 @@ if (import.meta.server) {
 const errorMessage = computed(() => {
   if (!error.value) return "";
   return error.value.statusCode === 502
-    ? t("products.details.upstreamUnavailable")
+    ? t("errors.catalogUnavailable")
     : t("products.details.loadError");
 });
 

@@ -3,9 +3,7 @@
  * 商品列表為空時的提示：篩選沒有結果時可清除篩選；
  * 目錄本身為空則代表上游沒有回傳商品。
  */
-withDefaults(defineProps<{ hasActiveFilters?: boolean }>(), {
-  hasActiveFilters: false,
-});
+defineProps<{ hasActiveFilters: boolean }>();
 
 defineEmits<{ reset: [] }>();
 </script>

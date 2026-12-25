@@ -24,7 +24,6 @@ const handleLogout = async () => {
     navigateTo(localePath("/"));
 };
 
-// 取得使用者全名
 const fullName = computed(() => {
   if (!authStore.user?.name) return "";
   const { firstName, lastName } = authStore.user.name;
@@ -72,7 +71,7 @@ usePageSeo(() => ({
             ><AccountInfoRow :label="$t('account.fields.email')">{{
               authStore.user.email
             }}</AccountInfoRow
-            ><AccountInfoRow :label="$t('account.fields.phone')" :divider="false">{{
+            ><AccountInfoRow :label="$t('account.fields.phone')">{{
               authStore.user.phone
             }}</AccountInfoRow>
           </dl></BaseCard
@@ -87,7 +86,7 @@ usePageSeo(() => ({
             }}</AccountInfoRow><AccountInfoRow :label="$t('account.fields.street')"
               >{{ authStore.user.address.street }}
               {{ authStore.user.address.number }}</AccountInfoRow
-            ><AccountInfoRow :label="$t('account.fields.zipcode')" :divider="false">{{
+            ><AccountInfoRow :label="$t('account.fields.zipcode')">{{
               authStore.user.address.zipcode
             }}</AccountInfoRow>
           </dl></BaseCard

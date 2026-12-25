@@ -7,20 +7,12 @@ const emit = defineEmits<{
   retry: [];
 }>();
 
-withDefaults(
-  defineProps<{
-    products?: Product[];
-    loading?: boolean;
-    error?: string;
-    hasActiveFilters?: boolean;
-  }>(),
-  {
-    products: () => [],
-    loading: false,
-    error: "",
-    hasActiveFilters: false,
-  },
-);
+defineProps<{
+  products: Product[];
+  loading: boolean;
+  error: string;
+  hasActiveFilters: boolean;
+}>();
 </script>
 
 <template>

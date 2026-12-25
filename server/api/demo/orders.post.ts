@@ -60,13 +60,10 @@ export default defineEventHandler(async (event): Promise<DemoOrder> => {
   }
 
   const { lines } = parseDemoOrderInput(await readBoundedJsonBody(event));
-  const itemCount = lines.reduce((total, line) => total + line.quantity, 0);
 
   return {
     id: `demo_${crypto.randomUUID()}`,
     userId: user.id,
-    createdAt: new Date().toISOString(),
     lines,
-    itemCount,
   };
 });

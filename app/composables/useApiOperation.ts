@@ -28,10 +28,7 @@ export function useApiOperation<T>() {
 
   // ofetch 的錯誤訊息是未在地化的英文（含方法與網址），改依狀態碼顯示語系文案。
   const describeError = (error: unknown) => {
-    const status =
-      error && typeof error === "object" && "statusCode" in error
-        ? Number(error.statusCode) || undefined
-        : undefined;
+    const status = (error as { statusCode?: number } | null)?.statusCode;
     const key =
       status === 400 || status === 413 || status === 415
         ? "invalidInput"

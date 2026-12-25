@@ -25,7 +25,7 @@ defineProps<{ receipt: CartReceipt }>();
             loading="lazy"
             class="max-h-full object-contain mix-blend-multiply"
         /></span>
-        <div class="min-w-0 flex-1">
+        <div class="min-w-0">
           <p lang="en" class="wrap-anywhere text-sm font-semibold">
             {{ item.title }}
           </p>
@@ -34,7 +34,7 @@ defineProps<{ receipt: CartReceipt }>();
           </p>
         </div>
         <span class="col-start-2 text-sm font-bold tabular-nums sm:col-start-auto">{{
-          $n((Math.round(item.price * 100) * item.quantity) / 100, "currency")
+          $n(lineCents(item) / 100, "currency")
         }}</span>
       </li>
     </ul>

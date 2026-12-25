@@ -71,7 +71,6 @@
     "details": {
       "back": "返回商品列表",
       "loadError": "無法載入商品詳細資訊。",
-      "upstreamUnavailable": "商品服務暫時無法使用，請稍後重試。",
       "fallbackName": "商品",
       "specs": {
         "number": "目錄編號",

@@ -76,7 +76,7 @@ usePageSeo(() => ({
       aria-labelledby="tab-products"
       tabindex="0"
     >
-      <LazyProductsSection />
+      <ProductsSection />
     </section>
     <section
       v-show="activeResource === 'carts'"
@@ -85,7 +85,7 @@ usePageSeo(() => ({
       aria-labelledby="tab-carts"
       tabindex="0"
     >
-      <LazyCartsSection />
+      <CartsSection />
     </section>
     <section
       v-show="activeResource === 'users'"
@@ -94,7 +94,7 @@ usePageSeo(() => ({
       aria-labelledby="tab-users"
       tabindex="0"
     >
-      <LazyUsersSection />
+      <UsersSection />
     </section>
   </div>
 </template>

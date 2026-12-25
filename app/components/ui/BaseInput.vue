@@ -2,12 +2,12 @@
 // 其餘屬性（min、placeholder、autocomplete…）交給 <input>，外層 label 提供名稱。
 defineOptions({ inheritAttrs: false });
 
-const model = defineModel<string | number | null>({ required: true });
+const model = defineModel<string | number>({ required: true });
 
 withDefaults(
   defineProps<{
     type?: string;
-    label?: string;
+    label: string;
     required?: boolean;
   }>(),
   { type: "text", required: false },
@@ -17,7 +17,7 @@ withDefaults(
 <template>
   <div>
     <label class="block">
-      <span v-if="label" :class="FIELD_LABEL_CLASS">
+      <span :class="FIELD_LABEL_CLASS">
         {{ label }}
         <span v-if="required" class="text-brand dark:text-brand-light" aria-hidden="true">*</span>
       </span>

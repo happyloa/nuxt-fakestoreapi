@@ -44,6 +44,7 @@ useHead(() => ({
 }));
 </script>
 <template>
+  <!-- 窄螢幕的字級用 px：放大瀏覽器字體時，頁首仍排得進一行；sm 以上改用 rem。 -->
   <header
     class="sticky print:static top-0 z-40 border-b border-rule bg-paper dark:border-rule-dark dark:bg-slate-950"
   >
@@ -55,7 +56,7 @@ useHead(() => ({
       >
       <nav
         :aria-label="t('navigation.ariaPrimary')"
-        class="hidden items-center gap-7 text-[13px] sm:text-[0.8125rem] font-semibold lg:flex"
+        class="hidden items-center gap-7 text-[0.8125rem] font-semibold lg:flex"
       >
         <NuxtLink
           v-for="item in navigation"

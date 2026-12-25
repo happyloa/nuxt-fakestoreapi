@@ -4,7 +4,7 @@ import type { ApiOperationState } from "~/composables/useApiOperation";
 withDefaults(
   defineProps<{
     title: string;
-    description?: string;
+    description: string;
     /** useApiOperation() 的 state */
     state: ApiOperationState<unknown>;
     /** 送出按鈕文字 */
@@ -13,7 +13,7 @@ withDefaults(
     destructive?: boolean;
     resultLabel?: string;
   }>(),
-  { description: "", destructive: false, resultLabel: "" },
+  { destructive: false, resultLabel: "" },
 );
 
 const emit = defineEmits<{ submit: [] }>();

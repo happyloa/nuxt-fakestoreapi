@@ -1,26 +1,15 @@
 <script setup lang="ts">
-const props = withDefaults(
-  defineProps<{
-    categories?: string[];
-    /** 各分類的商品數，key 為分類 id */
-    counts?: Record<string, number>;
-    loading?: boolean;
-    total?: number;
-    selectedCategory?: string;
-    sortOrder?: "asc" | "desc";
-    searchQuery?: string;
-    hasActiveFilters?: boolean;
-  }>(),
-  {
-    categories: () => [],
-    counts: () => ({}),
-    total: 0,
-    selectedCategory: "all",
-    sortOrder: "asc",
-    searchQuery: "",
-    hasActiveFilters: false,
-  },
-);
+const props = defineProps<{
+  categories: string[];
+  /** 各分類的商品數，key 為分類 id */
+  counts: Record<string, number>;
+  loading: boolean;
+  total: number;
+  selectedCategory: string;
+  sortOrder: "asc" | "desc";
+  searchQuery: string;
+  hasActiveFilters: boolean;
+}>();
 const emit = defineEmits<{
   "update:category": [value: string];
   "update:sort": [value: "asc" | "desc"];

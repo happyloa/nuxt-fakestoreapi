@@ -47,7 +47,7 @@ const runCreate = () =>
 const queryForm = reactive({ limit: 5, sort: "desc" as "asc" | "desc" });
 const query = useApiOperation<User[]>();
 const runQuery = () =>
-  query.run(() => getUsers({ limit: queryForm.limit || undefined, sort: queryForm.sort }), {
+  query.run(() => getUsers(queryForm), {
     success: (users) => t("api.users.querySuccess", { count: users.length }),
   });
 

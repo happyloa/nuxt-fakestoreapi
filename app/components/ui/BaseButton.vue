@@ -8,7 +8,7 @@ type Size = "sm" | "md" | "lg";
 // 有 to 時渲染 NuxtLink，否則為 button。
 const props = withDefaults(
   defineProps<{
-    type?: "button" | "submit" | "reset";
+    type?: "button" | "submit";
     to?: RouteLocationRaw;
     variant?: Variant;
     size?: Size;
@@ -41,7 +41,7 @@ const variants: Record<Variant, string> = {
 };
 
 const classes = computed(() => [
-  "cursor-pointer whitespace-nowrap inline-flex items-center justify-center gap-2 font-semibold transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-40 aria-busy:cursor-wait",
+  "whitespace-nowrap inline-flex items-center justify-center gap-2 font-semibold transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-40 aria-busy:cursor-wait",
   sizes[props.size],
   variants[props.variant],
   props.block && "w-full",

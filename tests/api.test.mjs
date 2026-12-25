@@ -41,10 +41,14 @@ globalThis.$fetch = async (url, options = {}) => {
   if (url === "https://upstream.test/products/category/html") return "<script>alert(1)</script>";
   if (url === "https://upstream.test/auth/login") {
     if (options.body?.password === "correct") return { token: token({ sub: 2 }) };
+    if (options.body?.password === "no-id") return { token: token({}) };
+    if (options.body?.password === "unlisted") return { token: token({ sub: 3 }) };
     const statusCode = options.body?.password === "blocked" ? 403 : 401;
     throw Object.assign(new Error("Rejected"), { statusCode });
   }
   if (url === "https://upstream.test/users/2") return upstreamUser;
+  if (url === "https://upstream.test/users/3")
+    throw Object.assign(new Error("Rejected"), { statusCode: 401 });
   throw new Error(`Unexpected upstream request: ${url}`);
 };
 
@@ -172,25 +176,17 @@ test("login seals only the public profile into a hardened cookie", async () => {
   const session = await (await request("/api/auth/me", { cookie })).json();
   assert.equal(session.authenticated, true);
   assert.equal(session.user.id, 2);
-  assert.equal(
-    (
-      await request("/api/auth/session", {
-        method: "POST",
-        body: { username: "mor_2314", password: "wrong" },
-      })
-    ).status,
-    401,
-  );
-  // A firewall block is an outage, not a wrong password.
-  assert.equal(
-    (
-      await request("/api/auth/session", {
-        method: "POST",
-        body: { username: "mor_2314", password: "blocked" },
-      })
-    ).status,
-    502,
-  );
+});
+
+// A firewall block or an odd answer is an outage, not a wrong password.
+test("only a rejected login reads as wrong credentials", async () => {
+  const statuses = { wrong: 401, blocked: 502, "no-id": 502, unlisted: 502 };
+  for (const [password, expected] of Object.entries(statuses)) {
+    const body = { username: "mor_2314", password };
+    const response = await request("/api/auth/session", { method: "POST", body });
+    assert.equal(response.status, expected, password);
+    assert.equal(sessionCookie(response), undefined, password);
+  }
 });
 
 test("anonymous, tampered and foreign-key sessions are treated as signed out", async () => {
@@ -265,7 +261,6 @@ test("demo orders require a session and validate every line", async () => {
     await request("/api/demo/orders", { method: "POST", body: valid, cookie })
   ).json();
   assert.equal(order.userId, 2);
-  assert.equal(order.itemCount, 3);
   assert.deepEqual(order.lines, valid.lines);
   assert.match(order.id, /^demo_/);
 });

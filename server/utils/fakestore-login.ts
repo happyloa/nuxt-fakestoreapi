@@ -2,7 +2,7 @@
 import type { PublicUser } from "#shared/types/storefront";
 import type { H3Event } from "h3";
 import { parseEntityId } from "#shared/utils/limits";
-import { getErrorStatus, requestFakeStore, unauthorizedError } from "./fakestore";
+import { requestFakeStore } from "./fakestore";
 import {
   isRecord,
   normalizePublicUser,
@@ -11,24 +11,11 @@ import {
   upstreamResponseError,
 } from "./fakestore-schema";
 
-function getUserIdFromTrustedLoginToken(token: string): number | null {
-  const payloadSegment = token.split(".")[1];
-  if (!payloadSegment || payloadSegment.length > 4_096) return null;
-
+function getUserIdFromLoginToken(token: string): number | null {
+  const [, segment = ""] = token.split(".");
   try {
-    const normalizedPayload = payloadSegment
-      .replace(/-/g, "+")
-      .replace(/_/g, "/")
-      .padEnd(Math.ceil(payloadSegment.length / 4) * 4, "=");
-    const payload: unknown = JSON.parse(atob(normalizedPayload));
-
-    if (!isRecord(payload)) return null;
-
-    if (typeof payload.exp === "number" && payload.exp * 1_000 <= Date.now()) {
-      return null;
-    }
-
-    return parseEntityId(payload.sub);
+    const payload: unknown = JSON.parse(atob(segment.replace(/-/g, "+").replace(/_/g, "/")));
+    return isRecord(payload) ? parseEntityId(payload.sub) : null;
   } catch {
     return null;
   }
@@ -47,9 +34,7 @@ export async function authenticateWithFakeStore(
     }),
   );
 
-  const token = requireText(response.token, 4_096);
-  if (token.includes(" ")) throw upstreamResponseError();
-  return token;
+  return requireText(response.token, 4_096);
 }
 
 /**
@@ -60,20 +45,7 @@ export async function getPublicUserAfterUpstreamLogin(
   event: H3Event,
   token: string,
 ): Promise<PublicUser> {
-  const userId = getUserIdFromTrustedLoginToken(token);
-  if (!userId) throw unauthorizedError("Your session is invalid or expired");
-
-  try {
-    return normalizePublicUser(
-      await requestFakeStore(event, `/users/${userId}`, {
-        notFoundMessage: "User not found",
-        unauthorizedMessage: "Your session is invalid or expired",
-      }),
-    );
-  } catch (error) {
-    if (getErrorStatus(error) === 404) {
-      throw unauthorizedError("Your session is invalid or expired");
-    }
-    throw error;
-  }
+  const userId = getUserIdFromLoginToken(token);
+  if (!userId) throw upstreamResponseError();
+  return normalizePublicUser(await requestFakeStore(event, `/users/${userId}`));
 }

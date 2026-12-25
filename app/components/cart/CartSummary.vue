@@ -4,18 +4,7 @@ defineEmits<{
   checkout: [];
 }>();
 
-withDefaults(
-  defineProps<{
-    total?: number;
-    itemCount?: number;
-    loading?: boolean;
-  }>(),
-  {
-    total: 0,
-    itemCount: 0,
-    loading: false,
-  },
-);
+defineProps<{ total: number; itemCount: number; loading: boolean }>();
 </script>
 
 <template>

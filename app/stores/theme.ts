@@ -1,90 +1,42 @@
 import { defineStore } from "pinia";
 
-export type ThemePreference = "light" | "dark" | "system";
-export type ThemeResolved = "light" | "dark";
+type Theme = "light" | "dark";
 
 const STORAGE_KEY = "theme";
 
-/**
- * 取得瀏覽器偏好
- */
-const getSystemTheme = (): ThemeResolved => {
-  if (typeof window === "undefined") return "dark";
-  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-};
-
-/**
- * 解析主題偏好為實際顯示的主題
- */
-const resolveTheme = (preference: ThemePreference): ThemeResolved => {
-  if (preference === "system") {
-    return getSystemTheme();
-  }
-  return preference;
-};
-
 export const useThemeStore = defineStore("theme", {
   state: () => ({
-    preference: "system" as ThemePreference,
-    resolved: "dark" as ThemeResolved,
-    hydrated: false,
+    /** 訪客自己選的主題；null 代表跟隨系統 */
+    preference: null as Theme | null,
+    resolved: "dark" as Theme,
   }),
   actions: {
-    setTheme(theme: ThemePreference) {
-      this.preference = theme;
-      this.resolved = resolveTheme(theme);
-      this.applyTheme();
-      this.persist();
+    apply(theme: Theme) {
+      this.resolved = theme;
+      // color-scheme 由 tailwind.css 的 :root / .dark 規則決定。
+      document.documentElement.classList.toggle("dark", theme === "dark");
     },
     toggle() {
-      // 在 light/dark 之間切換，不包含 system
-      const next = this.resolved === "dark" ? "light" : "dark";
-      this.setTheme(next);
-    },
-    applyTheme() {
-      if (typeof document === "undefined") return;
-      // color-scheme 由 tailwind.css 的 :root / .dark 規則決定。
-      document.documentElement.classList.toggle("dark", this.resolved === "dark");
-    },
-    hydrate() {
-      if (this.hydrated) return;
-
-      if (typeof window === "undefined") {
-        this.hydrated = true;
-        return;
-      }
-
-      // 讀取 localStorage
-      try {
-        const stored = localStorage.getItem(STORAGE_KEY) as ThemePreference | null;
-        if (stored === "light" || stored === "dark" || stored === "system") {
-          this.preference = stored;
-        } else {
-          this.preference = "system";
-        }
-      } catch {
-        this.preference = "system";
-      }
-
-      this.resolved = resolveTheme(this.preference);
-      this.applyTheme();
-      this.hydrated = true;
-
-      // 監聽系統主題變更
-      window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (e) => {
-        if (this.preference === "system") {
-          this.resolved = e.matches ? "dark" : "light";
-          this.applyTheme();
-        }
-      });
-    },
-    persist() {
-      if (typeof localStorage === "undefined") return;
+      this.preference = this.resolved === "dark" ? "light" : "dark";
+      this.apply(this.preference);
       try {
         localStorage.setItem(STORAGE_KEY, this.preference);
       } catch {
-        // 忽略 localStorage 錯誤
+        // 瀏覽器不允許儲存時，選擇只在這次造訪有效。
       }
+    },
+    /** 只在瀏覽器執行一次：讀取儲存的選擇，並跟隨系統主題的變更 */
+    hydrate() {
+      try {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if (stored === "light" || stored === "dark") this.preference = stored;
+      } catch {
+        // 讀不到時跟隨系統。
+      }
+      const system = window.matchMedia("(prefers-color-scheme: dark)");
+      const follow = () => this.apply(this.preference ?? (system.matches ? "dark" : "light"));
+      follow();
+      system.addEventListener("change", follow);
     },
   },
 });

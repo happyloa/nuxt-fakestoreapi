@@ -44,7 +44,6 @@ export default defineEventHandler(async (event): Promise<unknown> => {
       method: method as "GET" | "POST" | "PUT" | "PATCH" | "DELETE",
       query,
       body,
-      timeout: 8000,
       retry: 0,
     });
   } catch {

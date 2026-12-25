@@ -11,9 +11,6 @@ const { status, error, refresh } = await useLazyAsyncData("users", async () => {
 });
 const loading = usePageLoading(status, () => usersStore.loaded);
 
-/**
- * 提供使用者清單搜尋，展示 Fake Store API 的使用者資料能力。
- */
 const filteredUsers = computed(() => {
   const term = search.value.trim().toLowerCase();
   if (!term) return usersStore.users;

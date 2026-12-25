@@ -8,16 +8,7 @@ defineEmits<{
   remove: [id: number];
 }>();
 
-withDefaults(
-  defineProps<{
-    items?: CartItem[];
-    loading?: boolean;
-  }>(),
-  {
-    items: () => [],
-    loading: false,
-  },
-);
+defineProps<{ items: CartItem[]; loading: boolean }>();
 
 // 到達上下限時用 aria-disabled 而非原生 disabled，焦點才不會從按鈕上掉落；
 // 數量上下限由 cart store 把關。
@@ -67,7 +58,7 @@ const stepClass =
             {{ item.title }}
           </h3>
           <p class="mt-1 text-sm tabular-nums text-slate-500 dark:text-slate-400">
-            {{ $n(Number(item.price), "currency") }}
+            {{ $n(item.price, "currency") }}
           </p>
         </div>
         <div
@@ -98,7 +89,7 @@ const stepClass =
           </div>
           <div class="text-right">
             <p class="text-sm font-bold tabular-nums">
-              {{ $n(item.price * item.quantity, "currency") }}
+              {{ $n(lineCents(item) / 100, "currency") }}
             </p>
             <button
               type="button"
@@ -112,5 +103,11 @@ const stepClass =
         </div>
       </li>
     </ul>
+    <p
+      v-else
+      class="border-y border-rule py-16 text-center text-sm text-slate-600 dark:border-rule-dark dark:text-slate-300"
+    >
+      {{ $t("cart.empty") }}
+    </p>
   </section>
 </template>

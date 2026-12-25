@@ -94,8 +94,8 @@ export default defineNuxtConfig({
 
   i18n: {
     locales: [
-      { code: "zh", name: "繁體中文", language: "zh-TW", file: "zh.json" },
-      { code: "en", name: "English", language: "en-US", file: "en.json" },
+      { code: "zh", language: "zh-TW", file: "zh.json" },
+      { code: "en", language: "en-US", file: "en.json" },
     ],
     defaultLocale: "zh",
     strategy: "prefix_except_default",

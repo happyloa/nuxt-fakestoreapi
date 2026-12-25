@@ -8,6 +8,9 @@ export interface CartItem {
   quantity: number;
 }
 
+/** 以分計算，小計與總額才不會有浮點誤差 */
+export const lineCents = (item: CartItem) => Math.round(item.price * 100) * item.quantity;
+
 export interface CartReceipt {
   id: string;
   userId: number;

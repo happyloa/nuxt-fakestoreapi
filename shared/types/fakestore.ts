@@ -13,13 +13,7 @@ export interface Product {
   rating: ProductRating;
 }
 
-export interface CreateProductPayload {
-  title: string;
-  price: number;
-  description: string;
-  image: string;
-  category: string;
-}
+export type CreateProductPayload = Omit<Product, "id" | "rating">;
 
 export type UpdateProductPayload = Partial<CreateProductPayload>;
 
@@ -35,11 +29,7 @@ export interface Cart {
   products: CartProductItem[];
 }
 
-export interface CreateCartPayload {
-  userId: number;
-  date: string;
-  products: CartProductItem[];
-}
+export type CreateCartPayload = Omit<Cart, "id">;
 
 export type UpdateCartPayload = Partial<CreateCartPayload>;
 
@@ -68,13 +58,6 @@ export interface User {
   phone: string;
 }
 
-export interface CreateUserPayload {
-  email: string;
-  username: string;
-  password: string;
-  name: UserName;
-  address: UserAddress;
-  phone: string;
-}
+export type CreateUserPayload = Omit<User, "id"> & { password: string };
 
 export type UpdateUserPayload = Partial<CreateUserPayload>;

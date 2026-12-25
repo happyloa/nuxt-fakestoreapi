@@ -1,14 +1,9 @@
 <script setup lang="ts">
-import { useAttrs } from "vue";
-
-defineOptions({ inheritAttrs: false });
-
-const attrs = useAttrs();
-const model = defineModel<string | number | null>({ required: true });
+const model = defineModel<string | number>({ required: true });
 
 withDefaults(
   defineProps<{
-    label?: string;
+    label: string;
     placeholder?: string;
     options: { label: string; value: string | number }[];
     required?: boolean;
@@ -16,23 +11,16 @@ withDefaults(
   { placeholder: "", required: false },
 );
 
-const inputId = useId();
-const selectId = computed(() => String(attrs.id ?? inputId));
+const selectId = useId();
 </script>
 
 <template>
   <div>
-    <label v-if="label" :for="selectId" :class="FIELD_LABEL_CLASS">
+    <label :for="selectId" :class="FIELD_LABEL_CLASS">
       {{ label }}
       <span v-if="required" class="text-brand dark:text-brand-light" aria-hidden="true">*</span>
     </label>
-    <select
-      v-bind="attrs"
-      :id="selectId"
-      v-model="model"
-      :required="required"
-      :class="FIELD_CONTROL_CLASS"
-    >
+    <select :id="selectId" v-model="model" :required="required" :class="FIELD_CONTROL_CLASS">
       <option v-if="placeholder" disabled value="">{{ placeholder }}</option>
       <option
         v-for="option in options"
