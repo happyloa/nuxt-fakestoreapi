@@ -8,7 +8,6 @@ const { t } = useI18n();
 const notifications = useNotificationsStore();
 const localePath = useLocalePath();
 const { draft, reset } = useProductDraft();
-const formKey = ref(0);
 const submitting = ref(false);
 const submitFailed = ref(false);
 const productForm = useTemplateRef<ComponentPublicInstance>("productForm");
@@ -31,13 +30,11 @@ const handleSubmit = async (payload: CreateProductPayload) => {
   submitFailed.value = false;
   try {
     const created = await createProduct(payload);
-    // 等待期間可能已經在填下一件，只清掉送出的內容。
-    if (JSON.stringify(draft.value) === sent) reset();
-    formKey.value += 1;
     notifications.success(t("notifications.productCreated", { title: created.title }));
-    // 表單會重新建立，把焦點帶回第一個欄位，鍵盤使用者才不會回到頁首。
-    await nextTick();
-    productForm.value?.$el.querySelector("input")?.focus();
+    // 等待期間可能已經在填下一件：內容沒變才清空，不在欄位裡才把焦點帶回第一欄。
+    if (JSON.stringify(draft.value) === sent) reset();
+    if (!document.activeElement?.matches("input, textarea, select"))
+      productForm.value?.$el.querySelector("input")?.focus();
   } catch {
     submitFailed.value = true;
   } finally {
@@ -69,7 +66,6 @@ usePageSeo(() => ({
     </BaseAlert>
 
     <ProductForm
-      :key="formKey"
       ref="productForm"
       :categories="productsStore.categories"
       :loading="submitting"

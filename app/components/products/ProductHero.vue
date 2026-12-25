@@ -22,9 +22,7 @@ useGsap(plate, ({ gsap }, root) => {
 
 // 捲到商品目錄並把焦點移到標題，鍵盤與螢幕閱讀器使用者會從目錄繼續。
 // 不在網址加 #catalog：同頁 hash 會讓之後每次篩選同步網址時都被捲回目錄。
-const scrollToCatalog = (event: MouseEvent) => {
-  // 在新分頁或新視窗開啟時，這一頁留在原位。
-  if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+const scrollToCatalog = () => {
   document.getElementById("catalog-heading")?.focus({ preventScroll: true });
   const catalog = document.getElementById("catalog");
   if (catalog) scrollPageTo(catalog);
@@ -56,7 +54,7 @@ const scrollToCatalog = (event: MouseEvent) => {
           <p class="max-w-sm text-base leading-7 text-slate-600 dark:text-slate-300">
             {{ $t("products.hero.subtitle") }}
           </p>
-          <a href="#catalog" :class="UNDERLINE_LINK_CLASS" @click.prevent="scrollToCatalog"
+          <a href="#catalog" :class="UNDERLINE_LINK_CLASS" @click.exact.prevent="scrollToCatalog"
             >{{ $t("products.hero.ctaPrimary")
             }}<SiteIcon
               name="arrow"
@@ -84,7 +82,7 @@ const scrollToCatalog = (event: MouseEvent) => {
               <NuxtLink
                 :to="{ query: { category } }"
                 class="group flex min-h-11 items-center gap-3 text-sm font-semibold hover:text-brand dark:hover:text-brand-light"
-                @click="scrollToCatalog"
+                @click.exact="scrollToCatalog"
                 ><span class="flex-1">{{ categoryLabel(category) }}</span
                 ><span
                   class="font-mono text-[0.6875rem] text-slate-500 tabular-nums dark:text-slate-400"

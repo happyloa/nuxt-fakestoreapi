@@ -27,14 +27,12 @@ const holdNextPage = (page) =>
 const motionReady = (page) => expect(page.locator("html")).toHaveClass(/lenis/);
 test.beforeEach(async ({ page }) => {
   page.setDefaultTimeout(12_000);
-  if (!process.env.E2E_LIVE) {
-    await page.route("https://fakestoreapi.com/**", (route) =>
-      route.fulfill({
-        contentType: "image/svg+xml",
-        body: '<svg xmlns="http://www.w3.org/2000/svg"/>',
-      }),
-    );
-  }
+  await page.route("https://fakestoreapi.com/**", (route) =>
+    route.fulfill({
+      contentType: "image/svg+xml",
+      body: '<svg xmlns="http://www.w3.org/2000/svg"/>',
+    }),
+  );
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("console", (message) => {
@@ -767,6 +765,40 @@ test("a slow answer does not wipe the next product", async ({ page }) => {
   release.resolve();
   await expect(page.locator("body > [role=status]")).toContainText("First");
   await expect(page.getByLabel("商品名稱")).toHaveValue("Next");
+});
+
+for (const next of ["", "Next"])
+  test(`a slow answer does not take the focus from the next product ${next}`, async ({ page }) => {
+    await login(page, "/products/new");
+    await page.getByLabel("商品名稱").fill("First");
+    await page.getByLabel("價格").fill("42");
+    await page.getByLabel("圖片").fill("https://example.com/a.png");
+    await page.getByRole("combobox").selectOption({ index: 1 });
+    const text = page.getByLabel("商品描述");
+    await text.fill("Text");
+    const release = Promise.withResolvers();
+    await page.route("**/api/playground/products", async (route) => {
+      await release.promise;
+      await route.continue();
+    });
+    await button(page, "送出建立").click();
+    await text.focus();
+    if (next) await text.fill(next);
+    release.resolve();
+    await expect(page.locator("body > [role=status]")).toContainText("First");
+    await expect(text).toBeFocused();
+    await expect(text).toHaveValue(next);
+  });
+
+test("the catalogue link opens a new tab with Ctrl", async ({ context, page }) => {
+  await openPage(page, "/");
+  const link = page.getByRole("link", { name: "瀏覽全部商品" });
+  const opened = context.waitForEvent("page");
+  await link.click({ modifiers: ["ControlOrMeta"] });
+  await (await opened).close();
+  await expect(page.locator("#catalog-heading")).not.toBeFocused();
+  await link.click();
+  await expect(page.locator("#catalog-heading")).toBeFocused();
 });
 
 test("a damaged language cookie does not break the site", async ({ context, page }) => {
